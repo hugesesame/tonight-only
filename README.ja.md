@@ -1,0 +1,46 @@
+# Tonight Only
+
+[English](README.md) | 日本語
+
+劇場のマーキーサイン（入口の看板）をブラウザでデザインし、2 台目のディスプレイに映せる Web アプリです。
+
+**[Tonight Only を開く](https://hugesesame.github.io/tonight-only/)**
+
+![Movie Palace の編集画面](screenshots/editor.png)
+
+## 機能
+
+- **外枠 5 種**：Movie Palace、Art Deco、Streamline、Drive-In、Art House。劇場名は、それぞれの時代に合う書体で装飾部分に入ります。
+- **Reader Board 3 種**：Changeable（差し替え文字）、Black Felt、LED Dot。最大 6 行で、行ごとに赤文字にできます。
+- **電飾 6 種**：Off、Steady、Chase、Alternate、Twinkle、Wave。速さ、明るさ、電球の色を調整でき、電球は枠ごとに非表示にもできます。
+- **Night / Day モード**：操作画面だけでなく、看板と背景も昼夜で変わります。
+- **出力用ウィンドウ**：看板だけを表示し、編集内容をすぐに反映します。
+
+![Art Deco、Streamline、Drive-In、Art House の外枠](screenshots/frames.png)
+
+## 2 台目のディスプレイに映す
+
+1. **Open Output Window** をクリックします。開かない場合は、このページのポップアップを許可してください。
+2. 開いたウィンドウを 2 台目のディスプレイへ移します。
+3. ダブルクリックするとフルスクリーンになります。Esc キーで戻ります。
+
+編集は元のウィンドウで続けられます。入力した内容はそのまま出力側に反映されます。
+
+## 使い方のヒント
+
+- どちらのウィンドウも、看板をダブルクリックするとフルスクリーンになります。
+- 看板の文字をクリックすると、その行を編集できます。
+- Enter キーで次の行へ移ります。最後の行では新しい行を追加します。
+- 行の横の **A** をクリックすると、赤文字に切り替わります。
+- デザインはお使いのブラウザに保存されます。外部には送信されません。
+
+## ローカルで使う
+
+`index.html` をダウンロードして開くだけです。インストールやビルドは不要で、オフラインでも動きます。PC のブラウザ向けに作っています。
+
+## フォント
+
+次のフォントを `index.html` に埋め込んでいます。
+
+- SIL Open Font License 1.1：Limelight、Berkshire Swash、Bebas Neue、Jost、Barlow Semi Condensed
+- Apache License 2.0：Yellowtail、Fontdiner Swanky

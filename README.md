@@ -1,0 +1,46 @@
+# Tonight Only
+
+English | [日本語](README.ja.md)
+
+Design a theater marquee sign in your browser and show it on a second display.
+
+**[Open Tonight Only](https://hugesesame.github.io/tonight-only/)**
+
+![The editor with the Movie Palace frame](screenshots/editor.png)
+
+## Features
+
+- **Five frames:** Movie Palace, Art Deco, Streamline, Drive-In, and Art House. Your theater name is set into each one in a matching typeface.
+- **Three reader boards:** Changeable letters, Black Felt, and LED Dot. Up to six lines, each in the standard color or red.
+- **Six light patterns:** Off, Steady, Chase, Alternate, Twinkle, and Wave, with speed, brightness, and bulb color. Bulbs can be hidden on any frame.
+- **Night and Day modes** that change the sign and its surroundings as well as the controls.
+- **A separate output window** that shows only the sign and follows your edits live.
+
+![Art Deco, Streamline, Drive-In, and Art House frames](screenshots/frames.png)
+
+## Using a Second Display
+
+1. Click **Open Output Window**. If nothing opens, allow pop-ups for the page.
+2. Drag the new window to your second display.
+3. Double-click it for full screen. Press Esc to leave.
+
+Keep designing in the first window. The output updates as you type.
+
+## Tips
+
+- Double-click the sign in either window for full screen.
+- Click a line on the sign to edit it.
+- Press Enter to move to the next line, or to add one after the last.
+- Click **A** beside a line to switch it to red letters.
+- Your design is saved in your browser. Nothing is uploaded.
+
+## Running It Locally
+
+Download `index.html` and open it. There is nothing to install or build, and it works offline. It is designed for desktop browsers.
+
+## Fonts
+
+These fonts are embedded in `index.html`:
+
+- SIL Open Font License 1.1: Limelight, Berkshire Swash, Bebas Neue, Jost, Barlow Semi Condensed
+- Apache License 2.0: Yellowtail, Fontdiner Swanky
