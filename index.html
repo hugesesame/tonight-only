@@ -2,7 +2,7 @@
 <html lang="en" data-mode="night">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tonight Only</title>
 <meta name="description" content="Design a theater marquee sign and show it on a second display.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='3' fill='%23a5231c'/%3E%3Crect x='4' y='8' width='24' height='16' fill='%23f6efd9'/%3E%3Cpath d='M9 11h14v3h-5v8h-4v-8H9z' fill='%23211a18'/%3E%3C/svg%3E">
@@ -108,16 +108,16 @@ h2,.lab{font-size:15px;font-weight:600;margin:0 0 7px;display:block}
 .c2{grid-template-columns:1fr 1fr}.c3{grid-template-columns:repeat(3,1fr)}
 #mode{margin:0;width:104px}
 .range{display:grid;grid-template-columns:88px 1fr;align-items:center;min-height:37px}
-/* Dimmer board faders: a slot, one notch per step, and a 14px cap. */
+/* Dimmer board faders: a slot, one notch per step, and a cap. */
 input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:30px;margin:0;cursor:pointer;border-radius:0;
-  --cap:linear-gradient(#ee6250,#ee6250) center/3px 18px no-repeat var(--ink);
+  --cw:14px; --ch:24px; --cap:linear-gradient(#ee6250,#ee6250) center/3px 75% no-repeat var(--ink);
   background:linear-gradient(var(--notch),var(--notch)) center/calc(100% - 4px) 4px no-repeat,
-    linear-gradient(90deg,var(--notch) 1.5px,transparent 0) 6.25px 3px/calc((100% - 14px)/var(--steps)) 5px repeat-x,
-    linear-gradient(90deg,var(--notch) 1.5px,transparent 0) 6.25px 22px/calc((100% - 14px)/var(--steps)) 5px repeat-x}
-input[type=range]::-webkit-slider-runnable-track{height:24px;background:none}
-input[type=range]::-moz-range-track{height:24px;background:none}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:24px;border-radius:1.5px;background:var(--cap)}
-input[type=range]::-moz-range-thumb{width:14px;height:24px;border:0;border-radius:1.5px;background:var(--cap)}
+    linear-gradient(90deg,var(--notch) 1.5px,transparent 0) calc(var(--cw)/2 - .75px) calc(50% - 9.5px)/calc((100% - var(--cw))/var(--steps)) 5px repeat-x,
+    linear-gradient(90deg,var(--notch) 1.5px,transparent 0) calc(var(--cw)/2 - .75px) calc(50% + 9.5px)/calc((100% - var(--cw))/var(--steps)) 5px repeat-x}
+input[type=range]::-webkit-slider-runnable-track{height:var(--ch);background:none}
+input[type=range]::-moz-range-track{height:var(--ch);background:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:var(--cw);height:var(--ch);border-radius:1.5px;background:var(--cap)}
+input[type=range]::-moz-range-thumb{width:var(--cw);height:var(--ch);border:0;border-radius:1.5px;background:var(--cap)}
 input[type=range]:hover:not(:disabled){--notch:var(--soft)}
 input[type=range]:active:not(:disabled){cursor:grabbing}
 input[type=range]:disabled{cursor:default}
@@ -163,9 +163,76 @@ footer .btns{display:grid;grid-template-columns:1fr auto;gap:8px}
 #loadask p{margin:0 0 10px;overflow-wrap:anywhere}
 #loadask .btns{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#exit{display:none;position:absolute;left:50%;bottom:5%;transform:translateX(-50%);height:44px;padding:0 18px;border:0;border-radius:2px;background:#141213;color:#f3ecdc;font-weight:600;font-size:16px;white-space:nowrap}
+.idle #exit{visibility:hidden}
+/* Stand-in for browsers without element full screen, such as Safari on iPhone. */
+#stage.full{position:fixed;inset:0;z-index:10;width:100%;height:100%;aspect-ratio:auto}
+#stage.full #exit{display:block}
+html:has(#stage.full){overflow:hidden}
+@media (pointer:coarse){
+  #stage{touch-action:manipulation}
+  #stage:fullscreen #exit{display:block}
+}
+/* A phone held upright shows the sign on its side, so it fills the screen. */
+@media (pointer:coarse) and (orientation:portrait){
+  #stage.full,#stage:fullscreen{container-type:size}
+  :is(#stage.full,#stage:fullscreen)>:is(svg,canvas){inset:auto;left:50%;top:50%;width:100cqh;height:100cqw;transform:translate(-50%,-50%) rotate(90deg)}
+  :is(#stage.full,#stage:fullscreen) #exit{left:11%;top:50%;bottom:auto;transform:translate(-50%,-50%) rotate(90deg)}
+}
+
+/* Phones and small tablets: the page scrolls and the sign stays in view. */
+@media (max-width:860px),(max-height:500px){
+  html,body{height:auto}
+  html{scroll-padding:calc(56.25vw + 16px) 0 84px}
+  body{display:flex;flex-direction:column;min-height:100dvh;overflow:visible}
+  #panel,footer{display:contents}
+  header{order:0;padding:10px 20px}
+  header h1{font-size:28px}
+  #stage{order:1;position:sticky;top:0;z-index:2;flex:none;aspect-ratio:16/9}
+  #frames{order:2;display:flex;gap:12px;overflow-x:auto;padding:12px 20px 10px;border:0;border-bottom:1px solid var(--rule)}
+  #frames label{flex:0 0 132px}
+  #scroll{order:3;flex:none;overflow:visible}
+  #note{order:4;margin:0;padding:0 20px 14px;flex:1 0 auto}
+  footer .btns{order:5;position:sticky;bottom:0;z-index:2;padding:10px 20px calc(10px + env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--rule)}
+  .btn{height:48px}
+  .txt{height:46px;font-size:16px}
+  .seg label{padding:12px 2px}
+  #mode label{padding:10px 2px}
+  #lines li{padding-left:34px}
+  #lines .txt{height:48px;font-size:25px}
+  .ico{width:44px;height:46px}
+  .ins{left:-12px;top:-23px;width:44px;height:44px}
+  .ins::after{display:none}
+  .link{padding:12px 0}
+  .range{min-height:52px}
+  input[type=range]{height:48px;--cw:22px;--ch:34px}
+  .swatches label{width:36px;height:36px}
+  .row{min-height:52px}
+  .check{min-height:46px}
+  .check input{width:22px;height:22px}
+  #help{width:calc(100vw - 24px);max-height:calc(100dvh - 24px)}
+  #help header{padding:10px 12px 10px 20px}
+  #help .body{padding:0 20px 20px}
+  #help dl div{grid-template-columns:1fr;gap:1px}
+}
+/* A second display is rarely an option on a phone, so Full Screen leads. */
+@media (max-width:860px) and (pointer:coarse),(max-height:500px) and (pointer:coarse){
+  #open{display:none}
+  footer .btns{grid-template-columns:1fr}
+  #full{background:var(--red);border-color:var(--red);color:var(--on-red)}
+}
+/* A phone on its side: sign on the left, controls on the right. */
+@media (max-height:500px) and (min-width:600px){
+  html{scroll-padding-top:12px}
+  body{display:grid;grid-template:auto auto auto 1fr auto/minmax(0,1fr) calc(348px + env(safe-area-inset-right))}
+  #stage{grid-area:1/1/6/2;height:100dvh;aspect-ratio:auto;align-self:start}
+  #lines .txt{font-size:22px}
+  header,#frames,#scroll,#note,footer .btns{grid-column:2;min-width:0;padding-right:calc(20px + env(safe-area-inset-right))}
+}
 .output body{display:block}
 .output #frames,.output #panel{display:none}
-.output #stage{position:fixed;inset:0}
+.output #stage{position:fixed;inset:0;width:100%;height:100%;aspect-ratio:auto}
+.output header,.output #scroll,.output footer .btns{display:none}
 </style>
 </head>
 <body>
@@ -190,6 +257,7 @@ footer .btns{display:grid;grid-template-columns:1fr auto;gap:8px}
     </section>
     <section><div class="row"><span>Backdrop</span><div id="backdrop" class="seg c2" role="radiogroup" aria-label="Backdrop"></div></div>
       <div class="files"><button class="link" id="save">Save Design</button><button class="link" id="load">Load Design</button><button class="link" id="reset">Reset Design</button></div>
+      <button class="link" id="xmas">Load Christmas Sample</button>
       <input type="file" id="file" accept=".json,application/json" hidden></section>
   </div>
   <footer><div class="btns"><button class="btn main" id="open">Open Output Window</button><button class="btn" id="full">Full Screen</button></div>
@@ -206,7 +274,7 @@ footer .btns{display:grid;grid-template-columns:1fr auto;gap:8px}
   <div class="body" lang="en" tabindex="0">
     <h3>Lines On The Board</h3>
     <dl>
-      <div><dt>Insert A Line</dt><dd>Click <b>+</b> at the left edge of a line. The new line goes above it, where the red rule appears.</dd></div>
+      <div><dt>Insert A Line</dt><dd>Click <b>+</b> at the left edge of a line. The new line goes above it.</dd></div>
       <div><dt>Add A Line At The End</dt><dd>Click <b>Add Line</b>. The board holds up to six lines.</dd></div>
       <div><dt>Edit A Line</dt><dd>Type in the list, or click the line on the sign.</dd></div>
       <div><dt>Red Letters</dt><dd>Click <b>A</b> beside the line. Click again for the standard color.</dd></div>
@@ -228,18 +296,24 @@ footer .btns{display:grid;grid-template-columns:1fr auto;gap:8px}
     </dl>
     <h3>Show It On A Second Display</h3>
     <ol><li>Click <b>Open Output Window</b>. If nothing opens, allow pop-ups for this page.</li><li>Drag the new window to your second display.</li><li>Double-click it for full screen. Press Esc to leave.</li><li>Keep editing here. The output updates as you type.</li></ol>
+    <h3>On A Phone</h3>
+    <dl>
+      <div><dt>Full Screen</dt><dd>Tap <b>Full Screen</b>, then turn the phone sideways. The screen stays on while the sign is showing, if your browser allows it.</dd></div>
+      <div><dt>Leave Full Screen</dt><dd>Tap the sign, then tap <b>Exit Full Screen</b>.</dd></div>
+    </dl>
     <h3>Saving And Loading</h3>
     <dl>
       <div><dt>Automatic Saving</dt><dd>Your design is kept in this browser. Nothing is uploaded.</dd></div>
       <div><dt>Save Design</dt><dd>Saves the text and all settings as a JSON file. Chrome and Edge let you choose the folder. Other browsers use their own download settings.</dd></div>
       <div><dt>Load Design</dt><dd>Opens a saved JSON file. You are asked to confirm first, because it replaces your current design.</dd></div>
+      <div><dt>Christmas Sample</dt><dd>Click <b>Load Christmas Sample</b> for a ready-made party sign, then change the words. It also asks before replacing your design.</dd></div>
       <div><dt>Reset Design</dt><dd>Returns to the original sign. <b>Undo Reset</b> brings yours back until you make another change.</dd></div>
     </dl>
   </div>
   <div class="body" lang="ja" tabindex="0" hidden>
     <h3>看板の行</h3>
     <dl>
-      <div><dt>途中に行を入れる</dt><dd>行の左端の <b>+</b> をクリックします。赤い線の位置、つまりその行の上に新しい行が入ります。</dd></div>
+      <div><dt>途中に行を入れる</dt><dd>行の左端の <b>+</b> をクリックします。その行の上に新しい行が入ります。</dd></div>
       <div><dt>最後に行を足す</dt><dd><b>Add Line</b> をクリックします。最大 6 行です。</dd></div>
       <div><dt>文字を編集する</dt><dd>一覧に入力するか、看板の行をクリックします。</dd></div>
       <div><dt>赤文字にする</dt><dd>行の横の <b>A</b> をクリックします。もう一度クリックすると元の色に戻ります。</dd></div>
@@ -261,11 +335,17 @@ footer .btns{display:grid;grid-template-columns:1fr auto;gap:8px}
     </dl>
     <h3>2 台目のディスプレイに映す</h3>
     <ol><li><b>Open Output Window</b> をクリックします。開かない場合は、このページのポップアップを許可してください。</li><li>開いたウィンドウを 2 台目のディスプレイへ移します。</li><li>ダブルクリックするとフルスクリーンになります。Esc キーで戻ります。</li><li>編集はこの画面で続けられます。入力した内容はすぐ出力側に反映されます。</li></ol>
+    <h3>スマホで使う</h3>
+    <dl>
+      <div><dt>フルスクリーン</dt><dd><b>Full Screen</b> をタップして、スマホを横に向けます。対応するブラウザでは、表示中に画面が消えません。</dd></div>
+      <div><dt>元に戻す</dt><dd>看板をタップし、<b>Exit Full Screen</b> をタップします。</dd></div>
+    </dl>
     <h3>保存と読み込み</h3>
     <dl>
       <div><dt>自動保存</dt><dd>デザインはこのブラウザに自動で残ります。外部には送信されません。</dd></div>
       <div><dt>Save Design</dt><dd>文言とすべての設定を JSON ファイルに保存します。Chrome と Edge では保存場所を選べます。ほかのブラウザでは、ブラウザのダウンロード設定に従います。</dd></div>
       <div><dt>Load Design</dt><dd>保存した JSON ファイルを読み込みます。現在のデザインは置き換わるため、先に確認画面が出ます。</dd></div>
+      <div><dt>クリスマスの見本</dt><dd><b>Load Christmas Sample</b> をクリックすると、パーティー用の看板が出ます。文言は自由に書き換えられます。この時も、置き換える前に確認画面が出ます。</dd></div>
       <div><dt>Reset Design</dt><dd>最初の看板に戻します。次の変更をするまでは、<b>Undo Reset</b> で元のデザインに戻せます。</dd></div>
     </dl>
   </div>
@@ -295,6 +375,13 @@ const defaults = () => ({
   tilt:4, pattern:'chase', speed:5, bright:8, color:'warm', mode:'night', backdrop:'street',
   bulbs:{palace:true, deco:true, stream:true, drivein:true, arthouse:false}
 });
+/* Same design as samples/xmas-party.json. */
+const XMAS = {
+  name:'Merry Christmas', frame:'palace', board:'letter',
+  lines:[{t:'Xmas Party Tonight',red:true},{t:'Good Food & Loud Carols',red:false},{t:'Santa Gets In Free',red:false}],
+  tilt:5, pattern:'twinkle', speed:4, bright:9, color:'multi', mode:'night', backdrop:'street',
+  bulbs:{palace:true, deco:true, stream:true, drivein:true, arthouse:true}
+};
 function clean(o) {
   const s = defaults();
   if (!o || typeof o !== 'object') return s;
@@ -664,7 +751,7 @@ function paint(now) {
   ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
 }
 function fit() {
-  const r = stage.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2);
+  const r = {width:canvas.clientWidth, height:canvas.clientHeight}, d = Math.min(devicePixelRatio || 1, 2);
   canvas.width = Math.max(1, Math.round(r.width * d)); canvas.height = Math.max(1, Math.round(r.height * d)); dirty = true;
 }
 
@@ -701,25 +788,41 @@ if (isOutput) {
 }
 
 /* ---------- Full Screen ---------- */
-function toggleFull() {
-  if (document.fullscreenElement) document.exitFullscreen();
-  else stage.requestFullscreen?.().catch(() => note('Full Screen Is Blocked By This Browser.'));
+const isFull = () => !!document.fullscreenElement || stage.classList.contains('full');
+let returnTo = 0;
+function standIn(on) {
+  if (on) returnTo = scrollY;
+  stage.classList.toggle('full', on);
+  if (!on) scrollTo(0, returnTo);
+  fullChanged();
 }
+function toggleFull() {
+  if (stage.classList.contains('full')) standIn(false);
+  else if (document.fullscreenElement) document.exitFullscreen();
+  else if (stage.requestFullscreen) stage.requestFullscreen().then(() => screen.orientation?.lock?.('landscape')?.catch(() => {}), () => standIn(true));
+  else standIn(true);
+}
+addEventListener('keydown', e => { if (e.key === 'Escape' && stage.classList.contains('full')) standIn(false); });
 stage.addEventListener('dblclick', e => { e.preventDefault(); toggleFull(); });
 let idleTimer;
 function wake() {
   stage.classList.remove('idle'); clearTimeout(idleTimer);
-  if (isOutput || document.fullscreenElement) idleTimer = setTimeout(() => stage.classList.add('idle'), 2500);
+  if (isOutput || isFull()) idleTimer = setTimeout(() => stage.classList.add('idle'), 2500);
 }
 stage.addEventListener('pointermove', wake);
-document.addEventListener('fullscreenchange', () => { wake(); if (document.fullscreenElement) $('hint')?.classList.add('gone'); });
+stage.addEventListener('pointerdown', wake);
+function fullChanged() {
+  wake();
+  if (isFull()) { $('hint')?.classList.add('gone'); keepAwake(); }
+  else if (!isOutput) lock?.release();
+}
+document.addEventListener('fullscreenchange', fullChanged);
 let lock = null;
 async function keepAwake() {
-  if (!(isOutput || document.fullscreenElement) || document.visibilityState !== 'visible' || (lock && !lock.released)) return;
+  if (!(isOutput || isFull()) || document.visibilityState !== 'visible' || (lock && !lock.released)) return;
   try { lock = await navigator.wakeLock?.request('screen'); } catch {}
 }
 document.addEventListener('visibilitychange', keepAwake);
-document.addEventListener('fullscreenchange', () => document.fullscreenElement ? keepAwake() : !isOutput && lock?.release());
 
 /* ---------- Controls ---------- */
 function note(t) { if (!isOutput) $('note').textContent = t; }
@@ -762,7 +865,7 @@ function controls() {
     b.setAttribute('aria-pressed', S.lines[i].red); b.parentNode.querySelector('input').classList.toggle('red', S.lines[i].red);
   });
   $('add').onclick = () => addLine(S.lines.length);
-  stage.addEventListener('click', e => { const r = e.target.closest?.('[data-row]'); if (r && !document.fullscreenElement) focusLine(+r.dataset.row); });
+  stage.addEventListener('click', e => { const r = e.target.closest?.('[data-row]'); if (r && !isFull()) focusLine(+r.dataset.row); });
 
   let before = null;
   $('reset').onclick = () => {
@@ -794,6 +897,11 @@ function controls() {
   };
   const ask = $('loadask');
   let incoming = null;
+  const offer = (name, design) => {
+    incoming = {name, design:clean(design)};
+    $('loadname').textContent = name;
+    ask.showModal();
+  };
   $('load').onclick = () => $('file').click();
   $('file').addEventListener('change', async e => {
     const file = e.target.files[0]; e.target.value = '';
@@ -802,10 +910,9 @@ function controls() {
     try { if (file.size < 1e6) data = JSON.parse(await file.text()); } catch {}
     if (data?.app !== KEY || !data.design || typeof data.design !== 'object' || Array.isArray(data.design))
       return note(`${file.name} is not a Tonight Only design. Nothing was changed.`);
-    incoming = {name:file.name, design:clean(data.design)};
-    $('loadname').textContent = file.name;
-    ask.showModal();
+    offer(file.name, data.design);
   });
+  $('xmas').onclick = () => offer('Christmas Sample', XMAS);
   $('loadno').onclick = () => ask.close();
   ask.addEventListener('close', () => { incoming = null; });
   $('loadyes').onclick = () => {
@@ -827,7 +934,7 @@ function controls() {
   };
 
   $('full').onclick = toggleFull;
-  const idleNote = 'Double-click the sign for full screen.';
+  const idleNote = matchMedia('(pointer:coarse)').matches ? 'Tap Full Screen to show only the sign.' : 'Double-click the sign for full screen.';
   $('open').onclick = () => {
     if (outWin && !outWin.closed) return outWin.focus();
     outWin = window.open(location.href.split('#')[0] + '#output', 'tonight-only-output', 'popup,width=1120,height=630');
@@ -859,6 +966,8 @@ function syncControls() {
 
 /* ---------- Start ---------- */
 stage.append(canvas);
+stage.insertAdjacentHTML('beforeend', '<button id="exit">Exit Full Screen</button>');
+$('exit').onclick = toggleFull;
 if (isOutput) {
   stage.setAttribute('aria-label', 'Marquee Output');
   stage.insertAdjacentHTML('beforeend', '<p id="hint">Double-Click For Full Screen</p>');
@@ -866,7 +975,7 @@ if (isOutput) {
   keepAwake(); wake();
 } else { controls(); syncControls(); syncLines(); }
 document.documentElement.dataset.mode = S.mode;
-new ResizeObserver(fit).observe(stage); fit();
+new ResizeObserver(fit).observe(canvas); fit();
 Promise.allSettled(['400 20px "Limelight"','400 20px "Berkshire Swash"','400 20px "Yellowtail"','400 20px "Fontdiner Swanky"','400 20px "Bebas Neue"','400 20px "Jost"','600 20px "Jost"'].map(f => document.fonts.load(f)))
   .then(() => { render(); requestAnimationFrame(paint); });
 </script>

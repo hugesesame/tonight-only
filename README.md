@@ -26,6 +26,14 @@ Design a theater marquee sign in your browser and show it on a second display.
 
 Keep designing in the first window. The output updates as you type.
 
+## Christmas Sample
+
+Click **Load Christmas Sample** at the bottom of the controls, then change the words to suit your party. The same design is also available as a file: [xmas-party.json](samples/xmas-party.json).
+
+## Using a Phone
+
+Tap **Full Screen**, then turn the phone sideways. To leave, tap the sign and then **Exit Full Screen**.
+
 ## Tips
 
 - Double-click the sign in either window for full screen.
@@ -40,7 +48,7 @@ Keep designing in the first window. The output updates as you type.
 
 ## Running It Locally
 
-Download `index.html` and open it. There is nothing to install or build, and it works offline. It is designed for desktop browsers.
+Download `index.html` and open it. There is nothing to install or build, and it works offline. It works in desktop and phone browsers.
 
 ## Fonts
 

@@ -1,0 +1,22 @@
+{
+  "app": "tonight-only",
+  "version": 1,
+  "design": {
+    "name": "Merry Christmas",
+    "frame": "palace",
+    "board": "letter",
+    "lines": [
+      { "t": "Xmas Party Tonight", "red": true },
+      { "t": "Good Food & Loud Carols", "red": false },
+      { "t": "Santa Gets In Free", "red": false }
+    ],
+    "tilt": 5,
+    "pattern": "twinkle",
+    "speed": 4,
+    "bright": 9,
+    "color": "multi",
+    "mode": "night",
+    "backdrop": "street",
+    "bulbs": { "palace": true, "deco": true, "stream": true, "drivein": true, "arthouse": true }
+  }
+}
