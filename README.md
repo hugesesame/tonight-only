@@ -2,7 +2,7 @@
 
 English | [日本語](README.ja.md)
 
-Design a theater marquee sign in your browser and show it on a second display.
+Design a theater marquee sign in your browser. Light it up full screen on a phone or computer, or send it to someone as a link.
 
 **[Open Tonight Only](https://hugesesame.github.io/tonight-only/)**
 
