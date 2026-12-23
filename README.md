@@ -35,6 +35,8 @@ Keep designing in the first window. The output updates as you type.
 - Press Enter to move to the next line, or to add one after the last.
 - Click **A** beside a line to switch it to red letters.
 - Your design is saved in your browser. Nothing is uploaded.
+- Click **Save Design** to keep the text and settings as a JSON file. Chrome and Edge let you choose the folder; other browsers use their download settings.
+- Click **Load Design** to open a saved file. It replaces the current design, so you are asked to confirm first.
 
 ## Running It Locally
 

@@ -144,6 +144,12 @@ footer .btns{display:grid;grid-template-columns:1fr auto;gap:8px}
 #help p{margin:0}
 #help [lang=ja]{font-family:"Barlow Semi Condensed","Hiragino Sans","Yu Gothic UI","Noto Sans JP",sans-serif}
 #help .body[lang=ja]{font-size:15px;line-height:1.65}
+.files{display:flex;justify-content:space-between}
+#loadask{width:min(440px,calc(100vw - 48px));padding:22px 24px 20px;border:1px solid var(--rule);border-radius:2px;background:var(--panel);color:var(--ink);font-size:16px;line-height:1.45}
+#loadask::backdrop{background:rgba(8,6,8,.62)}
+#loadask h2{font:400 28px/1.1 "Bebas Neue",sans-serif;letter-spacing:.035em;margin:0 0 10px}
+#loadask p{margin:0 0 10px;overflow-wrap:anywhere}
+#loadask .btns{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .output body{display:block}
 .output #frames,.output #panel{display:none}
@@ -171,11 +177,18 @@ footer .btns{display:grid;grid-template-columns:1fr auto;gap:8px}
       <label class="check"><input type="checkbox" id="bulbs">Show Bulbs On This Frame</label>
     </section>
     <section><div class="row"><span>Backdrop</span><div id="backdrop" class="seg c2" role="radiogroup" aria-label="Backdrop"></div></div>
-      <button class="link" id="reset">Reset Design</button></section>
+      <div class="files"><button class="link" id="save">Save Design</button><button class="link" id="load">Load Design</button><button class="link" id="reset">Reset Design</button></div>
+      <input type="file" id="file" accept=".json,application/json" hidden></section>
   </div>
   <footer><div class="btns"><button class="btn main" id="open">Open Output Window</button><button class="btn" id="full">Full Screen</button></div>
   <p id="note" role="status"></p></footer>
 </aside>
+<dialog id="loadask" role="alertdialog" aria-labelledby="loadtitle" aria-describedby="loadtext">
+  <h2 id="loadtitle">Replace Current Design?</h2>
+  <div id="loadtext"><p>Loading <b id="loadname"></b> will erase the text and settings you have now. This cannot be undone.</p>
+  <p>To keep them, cancel and click <b>Save Design</b> first.</p></div>
+  <div class="btns"><button class="btn" id="loadno" autofocus>Cancel</button><button class="btn main" id="loadyes">Replace Design</button></div>
+</dialog>
 <dialog id="help" aria-labelledby="helptitle">
   <header><h2 id="helptitle">Help</h2><button class="link" id="helplang" lang="ja">日本語</button><button class="btn" id="helpclose" autofocus>Close</button></header>
   <div class="body" lang="en" tabindex="0">
@@ -203,8 +216,13 @@ footer .btns{display:grid;grid-template-columns:1fr auto;gap:8px}
     </dl>
     <h3>Show It On A Second Display</h3>
     <ol><li>Click <b>Open Output Window</b>. If nothing opens, allow pop-ups for this page.</li><li>Drag the new window to your second display.</li><li>Double-click it for full screen. Press Esc to leave.</li><li>Keep editing here. The output updates as you type.</li></ol>
-    <h3>Saving</h3>
-    <p>Your design is saved in this browser automatically. Nothing is uploaded. <b>Reset Design</b> returns to the original sign, and <b>Undo Reset</b> brings yours back until you make another change.</p>
+    <h3>Saving And Loading</h3>
+    <dl>
+      <div><dt>Automatic Saving</dt><dd>Your design is kept in this browser. Nothing is uploaded.</dd></div>
+      <div><dt>Save Design</dt><dd>Saves the text and all settings as a JSON file. Chrome and Edge let you choose the folder. Other browsers use their own download settings.</dd></div>
+      <div><dt>Load Design</dt><dd>Opens a saved JSON file. You are asked to confirm first, because it replaces your current design.</dd></div>
+      <div><dt>Reset Design</dt><dd>Returns to the original sign. <b>Undo Reset</b> brings yours back until you make another change.</dd></div>
+    </dl>
   </div>
   <div class="body" lang="ja" tabindex="0" hidden>
     <h3>看板の行</h3>
@@ -231,8 +249,13 @@ footer .btns{display:grid;grid-template-columns:1fr auto;gap:8px}
     </dl>
     <h3>2 台目のディスプレイに映す</h3>
     <ol><li><b>Open Output Window</b> をクリックします。開かない場合は、このページのポップアップを許可してください。</li><li>開いたウィンドウを 2 台目のディスプレイへ移します。</li><li>ダブルクリックするとフルスクリーンになります。Esc キーで戻ります。</li><li>編集はこの画面で続けられます。入力した内容はすぐ出力側に反映されます。</li></ol>
-    <h3>保存</h3>
-    <p>デザインはこのブラウザに自動で保存され、外部には送信されません。<b>Reset Design</b> で最初の看板に戻ります。次の変更をするまでは、<b>Undo Reset</b> で元のデザインに戻せます。</p>
+    <h3>保存と読み込み</h3>
+    <dl>
+      <div><dt>自動保存</dt><dd>デザインはこのブラウザに自動で残ります。外部には送信されません。</dd></div>
+      <div><dt>Save Design</dt><dd>文言とすべての設定を JSON ファイルに保存します。Chrome と Edge では保存場所を選べます。ほかのブラウザでは、ブラウザのダウンロード設定に従います。</dd></div>
+      <div><dt>Load Design</dt><dd>保存した JSON ファイルを読み込みます。現在のデザインは置き換わるため、先に確認画面が出ます。</dd></div>
+      <div><dt>Reset Design</dt><dd>最初の看板に戻します。次の変更をするまでは、<b>Undo Reset</b> で元のデザインに戻せます。</dd></div>
+    </dl>
   </div>
 </dialog>
 <script>
@@ -736,6 +759,50 @@ function controls() {
     commit(); syncControls(); syncLines();
   };
   $('panel').addEventListener('input', e => { if (before) { before = null; $('reset').textContent = 'Reset Design'; } });
+
+  /* Save and load as a JSON file. Browsers without a save picker download the file instead. */
+  $('save').onclick = async () => {
+    const text = JSON.stringify({app:KEY, version:1, design:S}, null, 2);
+    const name = (S.name.replace(/[\\/:*?"<>|\x00-\x1f]/g, '').replace(/^[.\s]+|[.\s]+$/g, '') || 'Tonight Only') + '.json';
+    if (window.showSaveFilePicker) {
+      try {
+        const handle = await showSaveFilePicker({suggestedName:name, types:[{description:'Tonight Only Design', accept:{'application/json':['.json']}}]});
+        const out = await handle.createWritable();
+        await out.write(text); await out.close();
+        return note(`Saved ${handle.name}.`);
+      } catch (e) {
+        if (e.name === 'AbortError') return;
+        if (e.name !== 'SecurityError') return note('The design could not be saved there. Try another folder.');
+      }
+    }
+    const a = document.createElement('a'), url = URL.createObjectURL(new Blob([text], {type:'application/json'}));
+    a.href = url; a.download = name; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    note(`Sent ${name} to your browser's downloads.`);
+  };
+  const ask = $('loadask');
+  let incoming = null;
+  $('load').onclick = () => $('file').click();
+  $('file').addEventListener('change', async e => {
+    const file = e.target.files[0]; e.target.value = '';
+    if (!file) return;
+    let data = null;
+    try { if (file.size < 1e6) data = JSON.parse(await file.text()); } catch {}
+    if (data?.app !== KEY || !data.design || typeof data.design !== 'object' || Array.isArray(data.design))
+      return note(`${file.name} is not a Tonight Only design. Nothing was changed.`);
+    incoming = {name:file.name, design:clean(data.design)};
+    $('loadname').textContent = file.name;
+    ask.showModal();
+  });
+  $('loadno').onclick = () => ask.close();
+  ask.addEventListener('close', () => { incoming = null; });
+  $('loadyes').onclick = () => {
+    const {name, design} = incoming;
+    ask.close();
+    S = design; before = null; $('reset').textContent = 'Reset Design';
+    commit(); syncControls(); syncLines();
+    note(`Loaded ${name}.`);
+  };
 
   const help = $('help'), helpLang = $('helplang');
   $('helpopen').onclick = () => help.showModal();
