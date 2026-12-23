@@ -28,7 +28,7 @@ Keep designing in the first window. The output updates as you type.
 
 ## Sending a Sign
 
-Click **Copy Link** (**Share Link** on a phone) and paste it into a message. Whoever opens it sees your sign right away.
+Click **Copy Link** (**Share Link** on a phone) and paste it into a message. When someone opens it, your sign lights up bulb by bulb. They can tap to skip ahead.
 
 The text and settings are inside the link itself, so anyone who has it can read them. Editing the design later does not change a link you already sent.
 
@@ -45,6 +45,7 @@ Tap **Full Screen**, then turn the phone sideways. To leave, tap the sign and th
 - Double-click the sign in either window for full screen.
 - Click a line on the sign to edit it.
 - Click **+** at the left edge of a line to insert a new line above it, or press Shift+Enter to insert one below.
+- The sign also lights up from dark when you go **Full Screen**. This does not play in the output window, or on devices set to reduce motion.
 - Click **Help** for instructions in English or Japanese.
 - Press Enter to move to the next line, or to add one after the last.
 - Click **A** beside a line to switch it to red letters.

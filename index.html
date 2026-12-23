@@ -306,6 +306,7 @@ html:has(#stage.full){overflow:hidden}
       <div><dt>Lights</dt><dd>Choose a pattern, then set its speed, brightness, and bulb color.</dd></div>
       <div><dt>No Bulbs</dt><dd>Turn off <b>Show Bulbs On This Frame</b>. Each frame remembers its own setting.</dd></div>
       <div><dt>Night / Day</dt><dd>Changes the sign, its surroundings, and these controls.</dd></div>
+      <div><dt>Lighting Up</dt><dd>The sign goes dark and lights up again when you click <b>Full Screen</b>. Click or press a key to skip ahead. It does not play in the output window, or if your device is set to reduce motion.</dd></div>
     </dl>
     <h3>Show It On A Second Display</h3>
     <ol><li>Click <b>Open Output Window</b>. If nothing opens, allow pop-ups for this page.</li><li>Drag the new window to your second display.</li><li>Double-click it for full screen. Press Esc to leave.</li><li>Keep editing here. The output updates as you type.</li></ol>
@@ -317,7 +318,7 @@ html:has(#stage.full){overflow:hidden}
     <h3>Send A Sign</h3>
     <dl>
       <div><dt>Copy Link</dt><dd>Copies a link that holds your text and settings. Paste it into a message. On a phone the button is <b>Share Link</b> and lets you pick an app.</dd></div>
-      <div><dt>Opening A Link</dt><dd>The sign appears right away. Your own saved design is kept unless you choose to replace it.</dd></div>
+      <div><dt>Opening A Link</dt><dd>The sign lights up bulb by bulb. Tap it to skip ahead. Your own saved design is kept unless you choose to replace it.</dd></div>
       <div><dt>Privacy</dt><dd>Anyone who has the link can read the sign. Later edits do not change a link you already sent.</dd></div>
     </dl>
     <h3>Saving And Loading</h3>
@@ -351,6 +352,7 @@ html:has(#stage.full){overflow:hidden}
       <div><dt>Lights</dt><dd>光り方を選び、速さ、明るさ、電球の色を調整します。</dd></div>
       <div><dt>電球を消す</dt><dd><b>Show Bulbs On This Frame</b> をオフにします。設定は外枠ごとに残ります。</dd></div>
       <div><dt>Night / Day</dt><dd>看板、背景、操作画面の昼夜を切り替えます。</dd></div>
+      <div><dt>点灯の演出</dt><dd><b>Full Screen</b> をクリックすると、一度暗くなってから順に点灯します。クリックかキー操作で飛ばせます。出力ウィンドウと、「視差効果を減らす」を設定した端末では再生しません。</dd></div>
     </dl>
     <h3>2 台目のディスプレイに映す</h3>
     <ol><li><b>Open Output Window</b> をクリックします。開かない場合は、このページのポップアップを許可してください。</li><li>開いたウィンドウを 2 台目のディスプレイへ移します。</li><li>ダブルクリックするとフルスクリーンになります。Esc キーで戻ります。</li><li>編集はこの画面で続けられます。入力した内容はすぐ出力側に反映されます。</li></ol>
@@ -362,7 +364,7 @@ html:has(#stage.full){overflow:hidden}
     <h3>看板をリンクで送る</h3>
     <dl>
       <div><dt>Copy Link</dt><dd>文言と設定が入ったリンクをコピーします。メッセージに貼って送れます。スマホでは <b>Share Link</b> になり、送るアプリを選べます。</dd></div>
-      <div><dt>リンクを開いた時</dt><dd>すぐに看板が出ます。自分で保存したデザインは、置き換えを選ばない限り残ります。</dd></div>
+      <div><dt>リンクを開いた時</dt><dd>電球が順に点いて、看板が浮かび上がります。タップすると飛ばせます。自分で保存したデザインは、置き換えを選ばない限り残ります。</dd></div>
       <div><dt>見られる範囲</dt><dd>リンクを持っている人は、誰でも看板の内容を見られます。送った後に編集しても、送ったリンクの内容は変わりません。</dd></div>
     </dl>
     <h3>保存と読み込み</h3>
@@ -724,18 +726,18 @@ function board(p, s, [x, y, w, h], night) {
 
 function sign(p, s, thumb) {
   const night = s.mode === 'night', f = BUILD[s.frame](p, s, night), show = s.bulbs[s.frame];
-  const bulbs = show ? f.bulbs.flatMap((g, gi) => g.map(b => ({...b, g:gi}))) : [];
+  const bulbs = show ? f.bulbs.flatMap((g, gi) => g.map((b, j) => ({...b, g:gi, u:j / g.length}))) : [];
   const c = COLORS[s.color];
   const dots = thumb ? bulbs.map(b => `<circle cx="${f1(b.x)}" cy="${f1(b.y)}" r="${b.r + 2}" fill="${s.pattern === 'off' ? '#b9ad97' : night ? c[b.i % c.length] : '#fff3d2'}"/>`).join('') : '';
   const view = thumb ? '60 0 1480 880' : '0 0 1600 900';
   const label = [s.name, ...s.lines.map(l => l.t)].filter(Boolean).join('. ');
-  return {bulbs, svg:`<svg viewBox="${view}" preserveAspectRatio="xMidYMid ${thumb ? 'slice' : 'meet'}" ${thumb ? 'aria-hidden="true"' : `role="img" aria-label="${esc(label)}"`}>${defs(p, night)}${wall(p, s, f.wall, night)}
+  return {bulbs, board:f.board, svg:`<svg viewBox="${view}" preserveAspectRatio="xMidYMid ${thumb ? 'slice' : 'meet'}" ${thumb ? 'aria-hidden="true"' : `role="img" aria-label="${esc(label)}"`}>${defs(p, night)}${wall(p, s, f.wall, night)}
     <g ${night ? 'style="filter:brightness(.74)"' : ''}>${f.body}${show && f.rail || ''}</g>${board(p, s, f.board, night)}${f.lit}${dots}</svg>`};
 }
 
 /* ---------- Bulbs ---------- */
 const stage = $('stage'), canvas = document.createElement('canvas'), ctx = canvas.getContext('2d');
-let bulbs = [], levels = [], sprites = null, spriteKey = '', dirty = true, last = 0;
+let bulbs = [], opening = [0,0,0,0], levels = [], sprites = null, spriteKey = '', dirty = true, last = 0;
 function disc(size, stops) {
   const c = document.createElement('canvas'); c.width = c.height = size;
   const g = c.getContext('2d'), r = size / 2, q = g.createRadialGradient(r, r, 0, r, r, r);
@@ -771,13 +773,39 @@ function target(b, t) {
     case 'wave': return .08 + .92 * Math.pow(.5 + .5 * Math.sin(b.x / 170 - t * (.6 + v * .75)), 1.6);
   }
 }
+/* Lighting up: dark, then bulbs in order, then the front, then the reader board. Each bulb comes on once and stays on.
+   The clock starts at the first painted frame, so a link opened in a background tab waits to be seen. */
+const LIGHT_UP = 2.4;
+let lighting = null;
+const ramp = (t, a, b) => { const u = Math.min(1, Math.max(0, (t - a) / (b - a))); return u * u * (3 - 2 * u); };
+function lightUp(hold = false) {
+  if (isOutput || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  lighting = {from:null, hold}; levels = bulbs.map(() => 0); dirty = true;
+}
+function endLightUp() { if (lighting) { lighting = null; dirty = true; } }
+addEventListener('pointerdown', endLightUp);
+addEventListener('keydown', e => { if (!e.repeat) endLightUp(); });
+function shade(t, k, ox, oy) {
+  const deep = S.mode === 'night' ? .995 : .6;
+  const front = deep * (1 - ramp(t, .4, 1.8)), sign = deep * (1 - ramp(t, 1.7, 2.3)), [x, y, w, h] = opening;
+  ctx.globalAlpha = 1;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = `rgba(5,5,6,${front})`; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.setTransform(k, 0, 0, k, ox, oy);
+  ctx.fillStyle = `rgba(5,5,6,${1 - (1 - sign) / (1 - front)})`; ctx.fillRect(x, y, w, h);
+}
 function paint(now) {
   requestAnimationFrame(paint);
   const dt = Math.min(.1, (now - last) / 1000); last = now;
   const t = Date.now() / 1000, ease = 1 - Math.exp(-dt / .055);
-  let moving = dirty;
+  let lt = 0;
+  if (lighting) {
+    if (!lighting.hold) lt = (now - (lighting.from ??= now)) / 1000;
+    if (lt >= LIGHT_UP) endLightUp();
+  }
+  let moving = dirty || !!lighting;
   for (let i = 0; i < bulbs.length; i++) {
-    const g = target(bulbs[i], t), l = levels[i] ?? g;
+    const g = lighting ? +(S.pattern !== 'off' && lt > .3 + bulbs[i].u * 1.2) : target(bulbs[i], t), l = levels[i] ?? g;
     const next = Math.abs(g - l) < .004 ? g : l + (g - l) * ease;
     if (next !== levels[i]) { levels[i] = next; moving = true; }
   }
@@ -785,13 +813,14 @@ function paint(now) {
   dirty = false;
   const W = canvas.width, H = canvas.height, k = Math.min(W / 1600, H / 900), ox = (W - 1600 * k) / 2, oy = (H - 900 * k) / 2;
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H);
-  if (!bulbs.length) return;
+  if (!bulbs.length) { if (lighting) shade(lt, k, ox, oy); return; }
   if (!sprites || spriteKey !== S.color) makeSprites();
   ctx.setTransform(k, 0, 0, k, ox, oy);
   const put = (img, b, r) => ctx.drawImage(img, b.x - r, b.y - r, r * 2, r * 2);
   const night = S.mode === 'night', power = S.bright / 10;
   ctx.globalAlpha = 1;
   for (const b of bulbs) put(sprites[b.i % sprites.length].glass, b, b.r * 1.32);
+  if (lighting) shade(lt, k, ox, oy);
   bulbs.forEach((b, i) => { ctx.globalAlpha = Math.min(1, levels[i] * (.35 + power * .7)); put(sprites[b.i % sprites.length].core, b, b.r * 1.16); });
   ctx.globalCompositeOperation = night ? 'lighter' : 'source-over';
   bulbs.forEach((b, i) => { ctx.globalAlpha = levels[i] * power * (night ? .85 : .45); put(sprites[b.i % sprites.length].glow, b, b.r * (night ? 6.5 : 3)); });
@@ -811,7 +840,7 @@ function render() {
   stage.querySelector(':scope>svg')?.remove();
   stage.prepend(box.firstElementChild);
   if (r.bulbs.length !== bulbs.length) levels = [];
-  bulbs = r.bulbs; dirty = true;
+  bulbs = r.bulbs; opening = r.board; dirty = true;
   if (!isOutput) { clearTimeout(thumbTimer); thumbTimer = setTimeout(thumbs, 120); }
 }
 function thumbs() {
@@ -846,7 +875,7 @@ function standIn(on) {
 function toggleFull() {
   if (stage.classList.contains('full')) standIn(false);
   else if (document.fullscreenElement) document.exitFullscreen();
-  else if (stage.requestFullscreen) stage.requestFullscreen().then(() => screen.orientation?.lock?.('landscape')?.catch(() => {}), () => standIn(true));
+  else if (lightUp(true), stage.requestFullscreen) stage.requestFullscreen().then(() => screen.orientation?.lock?.('landscape')?.catch(() => {}), () => standIn(true));
   else standIn(true);
 }
 addEventListener('keydown', e => { if (e.key === 'Escape' && stage.classList.contains('full')) standIn(false); });
@@ -860,6 +889,7 @@ stage.addEventListener('pointermove', wake);
 stage.addEventListener('pointerdown', wake);
 function fullChanged() {
   wake();
+  if (lighting) { if (isFull()) lighting.hold = false; else endLightUp(); }
   if (isFull()) { $('hint')?.classList.add('gone'); keepAwake(); }
   else if (!isOutput) lock?.release();
 }
@@ -1052,7 +1082,7 @@ if (isOutput) {
 document.documentElement.dataset.mode = S.mode;
 new ResizeObserver(fit).observe(canvas); fit();
 Promise.allSettled(['400 20px "Limelight"','400 20px "Berkshire Swash"','400 20px "Yellowtail"','400 20px "Fontdiner Swanky"','400 20px "Bebas Neue"','400 20px "Jost"','600 20px "Jost"'].map(f => document.fonts.load(f)))
-  .then(() => { render(); requestAnimationFrame(paint); });
+  .then(() => { render(); if (shared) lightUp(); requestAnimationFrame(paint); });
 </script>
 </body>
 </html>
