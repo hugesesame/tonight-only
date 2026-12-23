@@ -26,6 +26,12 @@ Design a theater marquee sign in your browser and show it on a second display.
 
 Keep designing in the first window. The output updates as you type.
 
+## Sending a Sign
+
+Click **Copy Link** (**Share Link** on a phone) and paste it into a message. Whoever opens it sees your sign right away.
+
+The text and settings are inside the link itself, so anyone who has it can read them. Editing the design later does not change a link you already sent.
+
 ## Christmas Sample
 
 Click **Load Christmas Sample** at the bottom of the controls, then change the words to suit your party. The same design is also available as a file: [xmas-party.json](samples/xmas-party.json).

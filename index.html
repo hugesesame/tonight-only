@@ -229,8 +229,20 @@ html:has(#stage.full){overflow:hidden}
   #lines .txt{font-size:22px}
   header,#frames,#scroll,#note,footer .btns{grid-column:2;min-width:0;padding-right:calc(20px + env(safe-area-inset-right))}
 }
+/* A sign opened from a link: the sign and three buttons, nothing else. */
+#card{display:none}
+.card #panel,.card #frames{display:none}
+.card body{display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr);height:100dvh;min-height:0;overflow:hidden}
+.card #stage:not(.full){grid-area:1/1;position:relative;height:auto;aspect-ratio:auto;align-self:stretch}
+.card #stage [data-row]{cursor:default}
+.card #card{grid-area:2/1;display:flex;justify-content:center;gap:8px;padding:12px 20px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--rule)}
+#cardfull{min-width:180px}
+@media (max-width:520px){
+  .card #card{display:grid;grid-template-columns:1fr 1fr}
+  #cardfull{grid-column:1/3}
+}
 .output body{display:block}
-.output #frames,.output #panel{display:none}
+.output #frames,.output #panel,.output #card{display:none}
 .output #stage{position:fixed;inset:0;width:100%;height:100%;aspect-ratio:auto}
 .output header,.output #scroll,.output footer .btns{display:none}
 </style>
@@ -257,16 +269,17 @@ html:has(#stage.full){overflow:hidden}
     </section>
     <section><div class="row"><span>Backdrop</span><div id="backdrop" class="seg c2" role="radiogroup" aria-label="Backdrop"></div></div>
       <div class="files"><button class="link" id="save">Save Design</button><button class="link" id="load">Load Design</button><button class="link" id="reset">Reset Design</button></div>
-      <button class="link" id="xmas">Load Christmas Sample</button>
+      <div class="files"><button class="link" id="share">Copy Link</button><button class="link" id="xmas">Load Christmas Sample</button></div>
       <input type="file" id="file" accept=".json,application/json" hidden></section>
   </div>
   <footer><div class="btns"><button class="btn main" id="open">Open Output Window</button><button class="btn" id="full">Full Screen</button></div>
   <p id="note" role="status"></p></footer>
 </aside>
+<nav id="card" aria-label="Shared Sign"><button class="btn main" id="cardfull">Full Screen</button><button class="btn" id="cardedit">Edit This Sign</button><button class="btn" id="cardown">Make Your Own</button></nav>
 <dialog id="loadask" role="alertdialog" aria-labelledby="loadtitle" aria-describedby="loadtext">
   <h2 id="loadtitle">Replace Current Design?</h2>
   <div id="loadtext"><p>Loading <b id="loadname"></b> will erase the text and settings you have now. This cannot be undone.</p>
-  <p>To keep them, cancel and click <b>Save Design</b> first.</p></div>
+  <p id="loadtip">To keep them, cancel and click <b>Save Design</b> first.</p></div>
   <div class="btns"><button class="btn" id="loadno" autofocus>Cancel</button><button class="btn main" id="loadyes">Replace Design</button></div>
 </dialog>
 <dialog id="help" aria-labelledby="helptitle">
@@ -300,6 +313,12 @@ html:has(#stage.full){overflow:hidden}
     <dl>
       <div><dt>Full Screen</dt><dd>Tap <b>Full Screen</b>, then turn the phone sideways. The screen stays on while the sign is showing, if your browser allows it.</dd></div>
       <div><dt>Leave Full Screen</dt><dd>Tap the sign, then tap <b>Exit Full Screen</b>.</dd></div>
+    </dl>
+    <h3>Send A Sign</h3>
+    <dl>
+      <div><dt>Copy Link</dt><dd>Copies a link that holds your text and settings. Paste it into a message. On a phone the button is <b>Share Link</b> and lets you pick an app.</dd></div>
+      <div><dt>Opening A Link</dt><dd>The sign appears right away. Your own saved design is kept unless you choose to replace it.</dd></div>
+      <div><dt>Privacy</dt><dd>Anyone who has the link can read the sign. Later edits do not change a link you already sent.</dd></div>
     </dl>
     <h3>Saving And Loading</h3>
     <dl>
@@ -339,6 +358,12 @@ html:has(#stage.full){overflow:hidden}
     <dl>
       <div><dt>フルスクリーン</dt><dd><b>Full Screen</b> をタップして、スマホを横に向けます。対応するブラウザでは、表示中に画面が消えません。</dd></div>
       <div><dt>元に戻す</dt><dd>看板をタップし、<b>Exit Full Screen</b> をタップします。</dd></div>
+    </dl>
+    <h3>看板をリンクで送る</h3>
+    <dl>
+      <div><dt>Copy Link</dt><dd>文言と設定が入ったリンクをコピーします。メッセージに貼って送れます。スマホでは <b>Share Link</b> になり、送るアプリを選べます。</dd></div>
+      <div><dt>リンクを開いた時</dt><dd>すぐに看板が出ます。自分で保存したデザインは、置き換えを選ばない限り残ります。</dd></div>
+      <div><dt>見られる範囲</dt><dd>リンクを持っている人は、誰でも看板の内容を見られます。送った後に編集しても、送ったリンクの内容は変わりません。</dd></div>
     </dl>
     <h3>保存と読み込み</h3>
     <dl>
@@ -394,7 +419,29 @@ function clean(o) {
   return s;
 }
 function load() { try { return clean(JSON.parse(localStorage.getItem(KEY))); } catch { return defaults(); } }
-let S = load();
+/* A shared sign travels in the part of the address after #, which browsers do not send to the server. */
+const HOME = 'https://hugesesame.github.io/tonight-only/';
+function makeLink(s) {
+  const data = [1, s.name, s.frame, s.board, s.lines.map(l => [l.t, +l.red]), s.tilt, s.pattern, s.speed, s.bright, s.color, s.mode, s.backdrop,
+    Object.keys(FRAMES).map(k => +s.bulbs[k]).join('')];
+  const code = btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(data)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
+  return (location.protocol === 'file:' ? HOME : location.origin + location.pathname) + '#d=' + code;
+}
+const linked = location.hash.startsWith('#d=');
+function readLink() {
+  try {
+    const raw = atob(location.hash.slice(3, 8000).replace(/-/g, '+').replace(/_/g, '/'));
+    const d = JSON.parse(new TextDecoder('utf-8', {fatal:true}).decode(Uint8Array.from(raw, c => c.charCodeAt(0))));
+    if (d[0] !== 1 || !Array.isArray(d[4])) return null;
+    const [, name, frame, board, lines, tilt, pattern, speed, bright, color, mode, backdrop, on] = d;
+    return clean({name, frame, board, lines:lines.map(l => ({t:l[0], red:l[1]})), tilt, pattern, speed, bright, color, mode, backdrop,
+      bulbs:Object.fromEntries(Object.keys(FRAMES).map((k, i) => [k, String(on)[i] === '1']))});
+  } catch { return null; }
+}
+const shared = linked ? readLink() : null;
+if (shared) { document.documentElement.classList.add('card'); document.title = `${shared.name || 'A Sign For You'}: Tonight Only`; }
+if (!isOutput) addEventListener('hashchange', () => location.reload());
+let S = shared || load();
 
 /* ---------- Helpers ---------- */
 const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -913,11 +960,39 @@ function controls() {
     offer(file.name, data.design);
   });
   $('xmas').onclick = () => offer('Christmas Sample', XMAS);
+  /* Leaving a shared sign adds a history entry, so Back shows it again. */
+  const leaveCard = () => {
+    if (!document.documentElement.classList.contains('card')) return;
+    document.documentElement.classList.remove('card'); document.title = 'Tonight Only';
+    try { history.pushState(null, '', location.pathname + location.search); } catch {}
+    $('loadtip').innerHTML = tip;
+  };
+  const tip = $('loadtip').innerHTML;
+  $('cardfull').onclick = toggleFull;
+  $('cardown').onclick = () => { leaveCard(); S = load(); render(); syncControls(); syncLines(); };
+  $('cardedit').onclick = () => {
+    let mine = null; try { mine = localStorage.getItem(KEY); } catch {}
+    if (mine && mine !== JSON.stringify(S)) {
+      $('loadtip').innerHTML = 'To keep them, cancel, click <b>Make Your Own</b>, and save your design first.';
+      return offer('This Sign', S);
+    }
+    leaveCard(); commit(); syncControls(); syncLines();
+  };
+
+  /* Phones open the share sheet. Computers copy the link. */
+  const sheet = matchMedia('(pointer:coarse)').matches && !!navigator.share;
+  if (sheet) $('share').textContent = 'Share Link';
+  $('share').onclick = async () => {
+    const url = makeLink(S);
+    if (sheet) try { return await navigator.share({url}); } catch (e) { if (e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(url); note('Link copied. Anyone who has it can see this sign.'); }
+    catch { prompt('Copy this link:', url); }
+  };
   $('loadno').onclick = () => ask.close();
   ask.addEventListener('close', () => { incoming = null; });
   $('loadyes').onclick = () => {
     const {name, design} = incoming;
-    ask.close();
+    ask.close(); leaveCard();
     S = design; before = null; $('reset').textContent = 'Reset Design';
     commit(); syncControls(); syncLines();
     note(`Loaded ${name}.`);
@@ -943,7 +1018,7 @@ function controls() {
     note('Drag the output window to your second display, then double-click it.');
     const watch = setInterval(() => { if (outWin.closed) { clearInterval(watch); $('open').textContent = 'Open Output Window'; note(idleNote); } }, 700);
   };
-  note(idleNote);
+  note(linked && !shared ? 'That link is damaged or incomplete. Ask for it to be sent again.' : idleNote);
 }
 const cross = '<svg width="12" height="12" viewBox="0 0 12 12" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M1 1l10 10M11 1L1 11"/></svg>';
 const plus = '<svg width="11" height="11" viewBox="0 0 11 11" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5.5 0v11M0 5.5h11"/></svg>';
