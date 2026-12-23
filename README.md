@@ -44,3 +44,7 @@ These fonts are embedded in `index.html`:
 
 - SIL Open Font License 1.1: Limelight, Berkshire Swash, Bebas Neue, Jost, Barlow Semi Condensed
 - Apache License 2.0: Yellowtail, Fontdiner Swanky
+
+## License
+
+[MIT](LICENSE). The embedded fonts keep their own licenses, listed above.

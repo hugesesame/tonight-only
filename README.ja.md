@@ -44,3 +44,7 @@
 
 - SIL Open Font License 1.1：Limelight、Berkshire Swash、Bebas Neue、Jost、Barlow Semi Condensed
 - Apache License 2.0：Yellowtail、Fontdiner Swanky
+
+## ライセンス
+
+[MIT](LICENSE) です。埋め込んだフォントには、上記それぞれのライセンスが適用されます。
