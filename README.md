@@ -30,6 +30,8 @@ Keep designing in the first window. The output updates as you type.
 
 - Double-click the sign in either window for full screen.
 - Click a line on the sign to edit it.
+- Click **+** at the left edge of a line to insert a new line above it, or press Shift+Enter to insert one below.
+- Click **Help** for instructions in English or Japanese.
 - Press Enter to move to the next line, or to add one after the last.
 - Click **A** beside a line to switch it to red letters.
 - Your design is saved in your browser. Nothing is uploaded.
