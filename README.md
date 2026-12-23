@@ -32,6 +32,12 @@ Click **Copy Link** (**Share Link** on a phone) and paste it into a message. Whe
 
 The text and settings are inside the link itself, so anyone who has it can read them. Editing the design later does not change a link you already sent.
 
+## Countdown
+
+Turn on **Count Down On The Board** and set **Ends At**. The time left appears under your lines, and the last ten seconds fill the board. At zero the sign changes to the words in **Then Show**, such as "Happy New Year".
+
+It works in links too. Everyone reaches zero at the same moment, even in another time zone, as long as their device's clock is right.
+
 ## Christmas Sample
 
 Click **Load Christmas Sample** at the bottom of the controls, then change the words to suit your party. The same design is also available as a file: [xmas-party.json](samples/xmas-party.json).

@@ -156,6 +156,8 @@ footer .btns{display:grid;grid-template-columns:1fr auto;gap:8px}
 #help p{margin:0}
 #help [lang=ja]{font-family:"Barlow Semi Condensed","Hiragino Sans","Yu Gothic UI","Noto Sans JP",sans-serif}
 #help .body[lang=ja]{font-size:15px;line-height:1.65}
+#countset .txt+.lab{margin-top:11px}
+#counthint{margin:8px 0 0;color:var(--soft);font-size:14px}
 .files{display:flex;justify-content:space-between}
 #loadask{width:min(440px,calc(100vw - 48px));padding:22px 24px 20px;border:1px solid var(--rule);border-radius:2px;background:var(--panel);color:var(--ink);font-size:16px;line-height:1.45}
 #loadask::backdrop{background:rgba(8,6,8,.62)}
@@ -260,6 +262,14 @@ html:has(#stage.full){overflow:hidden}
       <button class="link" id="add">Add Line</button>
       <div class="range" id="tiltrow"><label for="tilt">Letter Tilt</label><input type="range" id="tilt" style="--steps:10" min="0" max="10" step="1"></div>
     </section>
+    <section><h2>Countdown</h2>
+      <label class="check"><input type="checkbox" id="counton" aria-controls="countset">Count Down On The Board</label>
+      <div id="countset" hidden>
+        <label class="lab" for="countat">Ends At</label><input class="txt" type="datetime-local" id="countat" max="2096-12-31T23:59" aria-describedby="counthint">
+        <label class="lab" for="countdone">Then Show</label><input class="txt" id="countdone" maxlength="40" autocomplete="off" spellcheck="false" placeholder="The Lines Above">
+        <p id="counthint"></p>
+      </div>
+    </section>
     <section><h2>Lights</h2>
       <div id="pattern" class="seg c3" role="radiogroup" aria-label="Light Pattern"></div>
       <div class="range"><label for="speed">Speed</label><input type="range" id="speed" style="--steps:9" min="1" max="10" step="1"></div>
@@ -308,6 +318,12 @@ html:has(#stage.full){overflow:hidden}
       <div><dt>Night / Day</dt><dd>Changes the sign, its surroundings, and these controls.</dd></div>
       <div><dt>Lighting Up</dt><dd>The sign goes dark and lights up again when you click <b>Full Screen</b>. Click or press a key to skip ahead. It does not play in the output window, or if your device is set to reduce motion.</dd></div>
     </dl>
+    <h3>Countdown</h3>
+    <dl>
+      <div><dt>Start One</dt><dd>Turn on <b>Count Down On The Board</b> and set <b>Ends At</b>. The time left appears under your lines.</dd></div>
+      <div><dt>At The End</dt><dd>The last ten seconds fill the board. Then it shows the words in <b>Then Show</b>. Leave that empty to go back to your lines.</dd></div>
+      <div><dt>In A Link</dt><dd>Everyone reaches zero at the same moment, even in another time zone. The time comes from each device's own clock.</dd></div>
+    </dl>
     <h3>Show It On A Second Display</h3>
     <ol><li>Click <b>Open Output Window</b>. If nothing opens, allow pop-ups for this page.</li><li>Drag the new window to your second display.</li><li>Double-click it for full screen. Press Esc to leave.</li><li>Keep editing here. The output updates as you type.</li></ol>
     <h3>On A Phone</h3>
@@ -353,6 +369,12 @@ html:has(#stage.full){overflow:hidden}
       <div><dt>電球を消す</dt><dd><b>Show Bulbs On This Frame</b> をオフにします。設定は外枠ごとに残ります。</dd></div>
       <div><dt>Night / Day</dt><dd>看板、背景、操作画面の昼夜を切り替えます。</dd></div>
       <div><dt>点灯の演出</dt><dd><b>Full Screen</b> をクリックすると、一度暗くなってから順に点灯します。クリックかキー操作で飛ばせます。出力ウィンドウと、「視差効果を減らす」を設定した端末では再生しません。</dd></div>
+    </dl>
+    <h3>カウントダウン</h3>
+    <dl>
+      <div><dt>始める</dt><dd><b>Count Down On The Board</b> をオンにして、<b>Ends At</b> に終わる日時を入れます。残り時間が文言の下に出ます。</dd></div>
+      <div><dt>終わる時</dt><dd>最後の 10 秒は、数字だけが文字板いっぱいに出ます。0 になると <b>Then Show</b> の言葉に変わります。空欄なら、元の文言に戻ります。</dd></div>
+      <div><dt>リンクで送る</dt><dd>時差のある場所でも、全員が同じ瞬間に 0 になります。時刻は、それぞれの端末の時計に従います。</dd></div>
     </dl>
     <h3>2 台目のディスプレイに映す</h3>
     <ol><li><b>Open Output Window</b> をクリックします。開かない場合は、このページのポップアップを許可してください。</li><li>開いたウィンドウを 2 台目のディスプレイへ移します。</li><li>ダブルクリックするとフルスクリーンになります。Esc キーで戻ります。</li><li>編集はこの画面で続けられます。入力した内容はすぐ出力側に反映されます。</li></ol>
@@ -400,7 +422,8 @@ const defaults = () => ({
   name:'Starlight', frame:'palace', board:'letter',
   lines:[{t:'Tonight Only',red:true},{t:'The Midnight Matinee',red:false},{t:'Doors Open At 7',red:false}],
   tilt:4, pattern:'chase', speed:5, bright:8, color:'warm', mode:'night', backdrop:'street',
-  bulbs:{palace:true, deco:true, stream:true, drivein:true, arthouse:false}
+  bulbs:{palace:true, deco:true, stream:true, drivein:true, arthouse:false},
+  count:{on:false, at:null, done:'Happy New Year'}
 });
 /* Same design as samples/xmas-party.json. */
 const XMAS = {
@@ -418,6 +441,9 @@ function clean(o) {
   if (Array.isArray(o.lines) && o.lines.length)
     s.lines = o.lines.slice(0, MAX_LINES).map(l => ({t:String(l?.t ?? '').slice(0, 40), red:!!l?.red}));
   for (const k in s.bulbs) if (typeof o.bulbs?.[k] === 'boolean') s.bulbs[k] = o.bulbs[k];
+  const c = o.count;
+  if (Number.isFinite(c?.at)) { s.count.at = Math.min(4e12, Math.max(0, c.at)); s.count.on = c.on === true; }
+  if (typeof c?.done === 'string') s.count.done = c.done.slice(0, 40);
   return s;
 }
 function load() { try { return clean(JSON.parse(localStorage.getItem(KEY))); } catch { return defaults(); } }
@@ -426,6 +452,7 @@ const HOME = 'https://hugesesame.github.io/tonight-only/';
 function makeLink(s) {
   const data = [1, s.name, s.frame, s.board, s.lines.map(l => [l.t, +l.red]), s.tilt, s.pattern, s.speed, s.bright, s.color, s.mode, s.backdrop,
     Object.keys(FRAMES).map(k => +s.bulbs[k]).join('')];
+  if (s.count.on) data.push([Math.round(s.count.at / 1000), s.count.done]);
   const code = btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(data)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
   return (location.protocol === 'file:' ? HOME : location.origin + location.pathname) + '#d=' + code;
 }
@@ -435,9 +462,10 @@ function readLink() {
     const raw = atob(location.hash.slice(3, 8000).replace(/-/g, '+').replace(/_/g, '/'));
     const d = JSON.parse(new TextDecoder('utf-8', {fatal:true}).decode(Uint8Array.from(raw, c => c.charCodeAt(0))));
     if (d[0] !== 1 || !Array.isArray(d[4])) return null;
-    const [, name, frame, board, lines, tilt, pattern, speed, bright, color, mode, backdrop, on] = d;
+    const [, name, frame, board, lines, tilt, pattern, speed, bright, color, mode, backdrop, on, count] = d;
     return clean({name, frame, board, lines:lines.map(l => ({t:l[0], red:l[1]})), tilt, pattern, speed, bright, color, mode, backdrop,
-      bulbs:Object.fromEntries(Object.keys(FRAMES).map((k, i) => [k, String(on)[i] === '1']))});
+      bulbs:Object.fromEntries(Object.keys(FRAMES).map((k, i) => [k, String(on)[i] === '1'])),
+      count:Array.isArray(count) ? {on:true, at:count[0] * 1000, done:count[1]} : null});
   } catch { return null; }
 }
 const shared = linked ? readLink() : null;
@@ -652,6 +680,36 @@ function wall(p, s, kind, night) {
     <rect ${big} fill="url(#${p}wall)"/>${night ? `<ellipse cx="800" cy="480" rx="1250" ry="760" fill="url(#${p}spill)"/>` : ''}`;
 }
 
+/* ---------- Countdown ---------- */
+/* The end is stored as a moment, not a wall clock time, so every place reaches zero together. */
+function clockText(n) {
+  const two = v => String(v).padStart(2, '0'), d = Math.floor(n / 86400), h = Math.floor(n / 3600) % 24, m = Math.floor(n / 60) % 60;
+  if (n <= 10) return String(n);
+  if (n < 3600) return `${m}:${two(n % 60)}`;
+  return (d ? `${d} ${d > 1 ? 'Days' : 'Day'} ` : '') + `${d ? two(h) : h}:${two(m)}:${two(n % 60)}`;
+}
+/* The design as the board shows it now: the time under the lines, the last ten seconds alone, then the ending. */
+function current(s) {
+  if (!s.count.on) return s;
+  const n = Math.ceil((s.count.at - Date.now()) / 1000);
+  if (n <= 0) return s.count.done.trim() ? {...s, lines:[{t:s.count.done, red:true, clock:true}]} : s;
+  const time = {t:clockText(n), red:true, clock:true, say:'Countdown to ' + new Date(s.count.at).toLocaleString('en-US', {dateStyle:'long', timeStyle:'short'})};
+  return {...s, lines:n <= 10 ? [time] : [...s.lines.some(l => l.t.trim()) ? s.lines : [], time]};
+}
+let face = {t:'', rows:0};
+/* Each second swaps only the row with the time. A change of length lays out the whole board again. */
+function tick() {
+  if (!S.count.on) return;
+  const v = current(S), c = v.lines.at(-1);
+  if (c.t === face.t && v.lines.length === face.rows) return;
+  const row = stage.querySelector(':scope>svg [data-clock]');
+  if (!row || !c.clock || c.t.length !== face.t.length || v.lines.length !== face.rows) return render();
+  const box = document.createElement('div');
+  box.innerHTML = `<svg>${board('m', v, opening, S.mode === 'night')}</svg>`;
+  row.replaceWith(box.querySelector('[data-clock]'));
+  face.t = c.t;
+}
+
 /* ---------- Reader Board ---------- */
 const LED = ('0000000000 00005F0000 0007000700 147F147F14 242A7F2A12 2313086462 3649562050 0008070300 001C224100 0041221C00 2A1C7F1C2A 08083E0808 0080703000 0808080808 0000606000 2010080402 '
   + '3E5149453E 00427F4000 7249494946 2141494D33 1814127F10 2745454539 3C4A494931 4121110907 3649494936 464949291E 0000140000 0040340000 0008142241 1414141414 0041221408 0201590906 3E415D594E '
@@ -680,7 +738,7 @@ function board(p, s, [x, y, w, h], night) {
       });
       if (!d) return;
       const col = l.red ? '#ff4030' : '#ffab2e';
-      out += `<path d="${d}" stroke="${col}" stroke-width="${pitch * 1.3}" stroke-linecap="round" opacity="${night ? .5 : .2}" filter="url(#${p}g8)"/><path d="${d}" stroke="${col}" stroke-width="${pitch * .84}" stroke-linecap="round"/>`;
+      out += `<g${l.clock ? ' data-clock' : ''}><path d="${d}" stroke="${col}" stroke-width="${pitch * 1.3}" stroke-linecap="round" opacity="${night ? .5 : .2}" filter="url(#${p}g8)"/><path d="${d}" stroke="${col}" stroke-width="${pitch * .84}" stroke-linecap="round"/></g>`;
     });
   } else {
     const felt = s.board === 'felt';
@@ -698,7 +756,9 @@ function board(p, s, [x, y, w, h], night) {
       const chars = [...l.t.toUpperCase()];
       if (!chars.some(c => c.trim())) return;
       let size = Math.min(rowH * (felt ? .56 : .75), h * .5) / .7;
-      const adv = chars.map(c => (c === ' ' ? .22 : measure(font, c)) + gap);
+      /* Digits in the time share one width, so the row holds still as it changes. */
+      const digit = l.clock ? Math.max(...[...'0123456789'].map(c => measure(font, c))) : 0;
+      const adv = chars.map(c => (c === ' ' ? .22 : digit && /\d/.test(c) ? digit : measure(font, c)) + gap);
       const total = adv.reduce((a, b) => a + b, 0) - gap, room = w * .95;
       let sx = Math.min(1, room / (total * size));
       if (sx < .72) { size *= sx / .72; sx = .72; }
@@ -715,12 +775,12 @@ function board(p, s, [x, y, w, h], night) {
         cx += a;
       });
       const common = `font-family="${fam}" font-weight="${felt ? 600 : 400}" font-size="${f1(size)}" text-anchor="middle"`;
-      out += `<g ${common} fill="#000" opacity="${felt ? .8 : .2}" transform="translate(${felt ? '1.5 3' : '2.5 3'})">${g}</g><g ${common} fill="${fill}">${g}</g>`;
+      out += `<g${l.clock ? ' data-clock' : ''}><g ${common} fill="#000" opacity="${felt ? .8 : .2}" transform="translate(${felt ? '1.5 3' : '2.5 3'})">${g}</g><g ${common} fill="${fill}">${g}</g></g>`;
     });
     if (felt && night) out += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#ffb95e" opacity=".07"/>`;
   }
   out += `<path d="M${x} ${y + h}V${y}H${x + w}" fill="none" stroke="#000" stroke-opacity=".4" stroke-width="5"/>`;
-  s.lines.forEach((_, i) => out += `<rect data-row="${i}" x="${x}" y="${f1(y + rowH * i)}" width="${w}" height="${f1(rowH)}" fill="transparent"/>`);
+  s.lines.forEach((l, i) => out += `<rect data-row="${l.clock ? 'clock' : i}" x="${x}" y="${f1(y + rowH * i)}" width="${w}" height="${f1(rowH)}" fill="transparent"/>`);
   return out;
 }
 
@@ -730,7 +790,7 @@ function sign(p, s, thumb) {
   const c = COLORS[s.color];
   const dots = thumb ? bulbs.map(b => `<circle cx="${f1(b.x)}" cy="${f1(b.y)}" r="${b.r + 2}" fill="${s.pattern === 'off' ? '#b9ad97' : night ? c[b.i % c.length] : '#fff3d2'}"/>`).join('') : '';
   const view = thumb ? '60 0 1480 880' : '0 0 1600 900';
-  const label = [s.name, ...s.lines.map(l => l.t)].filter(Boolean).join('. ');
+  const label = [s.name, ...s.lines.map(l => l.say || l.t)].filter(Boolean).join('. ');
   return {bulbs, board:f.board, svg:`<svg viewBox="${view}" preserveAspectRatio="xMidYMid ${thumb ? 'slice' : 'meet'}" ${thumb ? 'aria-hidden="true"' : `role="img" aria-label="${esc(label)}"`}>${defs(p, night)}${wall(p, s, f.wall, night)}
     <g ${night ? 'style="filter:brightness(.74)"' : ''}>${f.body}${show && f.rail || ''}</g>${board(p, s, f.board, night)}${f.lit}${dots}</svg>`};
 }
@@ -796,6 +856,7 @@ function shade(t, k, ox, oy) {
 }
 function paint(now) {
   requestAnimationFrame(paint);
+  tick();
   const dt = Math.min(.1, (now - last) / 1000); last = now;
   const t = Date.now() / 1000, ease = 1 - Math.exp(-dt / .055);
   let lt = 0;
@@ -835,16 +896,17 @@ function fit() {
 let thumbTimer;
 function render() {
   document.documentElement.dataset.mode = S.mode;
-  const r = sign('m', S), box = document.createElement('div');
+  const v = current(S), r = sign('m', v), box = document.createElement('div');
   box.innerHTML = r.svg;
   stage.querySelector(':scope>svg')?.remove();
   stage.prepend(box.firstElementChild);
   if (r.bulbs.length !== bulbs.length) levels = [];
   bulbs = r.bulbs; opening = r.board; dirty = true;
-  if (!isOutput) { clearTimeout(thumbTimer); thumbTimer = setTimeout(thumbs, 120); }
+  face = {t:v.lines.at(-1).t, rows:v.lines.length};
+  if (!isOutput) { countHint(); clearTimeout(thumbTimer); thumbTimer = setTimeout(thumbs, 120); }
 }
 function thumbs() {
-  for (const k in FRAMES) $('t-' + k).innerHTML = sign('t' + k, {...S, frame:k}, true).svg;
+  for (const k in FRAMES) $('t-' + k).innerHTML = sign('t' + k, {...current(S), frame:k}, true).svg;
 }
 
 /* ---------- Linking The Two Windows ---------- */
@@ -902,6 +964,9 @@ async function keepAwake() {
 document.addEventListener('visibilitychange', keepAwake);
 
 /* ---------- Controls ---------- */
+function countHint() {
+  $('counthint').textContent = S.count.at > Date.now() ? 'Anyone who opens your link counts down to this same moment.' : 'That time has passed, so the sign shows the ending. Pick a later time to count down again.';
+}
 function note(t) { if (!isOutput) $('note').textContent = t; }
 function controls() {
   const change = (k, v) => {
@@ -919,6 +984,16 @@ function controls() {
   for (const k in RANGES) $(k).addEventListener('input', e => { S[k] = +e.target.value; commit(); });
   $('name').addEventListener('input', e => { S.name = e.target.value; commit(); });
   $('bulbs').addEventListener('change', e => { S.bulbs[S.frame] = e.target.checked; commit(); syncControls(); });
+
+  $('counton').addEventListener('change', e => {
+    S.count.on = e.target.checked;
+    if (S.count.on && !(S.count.at > Date.now())) S.count.at = +new Date(new Date().getFullYear() + 1, 0, 1);
+    commit(); syncControls();
+  });
+  /* The field is empty while a date is half typed. Keep the last full one. */
+  $('countat').addEventListener('input', e => { const at = +new Date(e.target.value); if (e.target.value && at > 0) { S.count = clean({count:{...S.count, at}}).count; commit(); } });
+  $('countat').addEventListener('blur', syncControls);
+  $('countdone').addEventListener('input', e => { S.count.done = e.target.value; commit(); });
 
   const list = $('lines');
   const focusLine = i => { const el = list.children[i]?.querySelector('input'); if (el) { el.focus(); el.select(); } };
@@ -942,7 +1017,7 @@ function controls() {
     b.setAttribute('aria-pressed', S.lines[i].red); b.parentNode.querySelector('input').classList.toggle('red', S.lines[i].red);
   });
   $('add').onclick = () => addLine(S.lines.length);
-  stage.addEventListener('click', e => { const r = e.target.closest?.('[data-row]'); if (r && !isFull()) focusLine(+r.dataset.row); });
+  stage.addEventListener('click', e => { const r = e.target.closest?.('[data-row]'); if (r && !isFull()) r.dataset.row === 'clock' ? $(S.count.at > Date.now() ? 'countat' : 'countdone').focus() : focusLine(+r.dataset.row); });
 
   let before = null;
   $('reset').onclick = () => {
@@ -1063,6 +1138,9 @@ function syncControls() {
   for (const k in OPTIONS) { const el = document.querySelector(`input[name="${k}"][value="${S[k]}"]`); if (el) el.checked = true; }
   for (const k in RANGES) $(k).value = S[k];
   if ($('name').value !== S.name) $('name').value = S.name;
+  $('counton').checked = S.count.on; $('countset').hidden = !S.count.on;
+  if (S.count.at !== null) $('countat').value = new Date(S.count.at - new Date(S.count.at).getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
+  if ($('countdone').value !== S.count.done) $('countdone').value = S.count.done;
   $('bulbs').checked = S.bulbs[S.frame];
   $('speed').disabled = S.pattern === 'off' || S.pattern === 'steady';
   $('bright').disabled = S.pattern === 'off';
