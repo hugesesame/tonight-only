@@ -1,0 +1,19 @@
+{
+  "app": "tonight-only",
+  "version": 1,
+  "design": {
+    "name": "Departures",
+    "frame": "airport",
+    "board": "letter",
+    "lines": [
+      { "t": "17:30 / Office / 1F / Closed", "red": false },
+      { "t": "18:15 / Dinner With Everyone / A12 / On Time", "red": false },
+      { "t": "20:00 / Karaoke / B7 / Boarding", "red": true },
+      { "t": "22:45 / One More Drink / C3 / Delayed", "red": true },
+      { "t": "23:50 / Last Train Home / 2 / On Time", "red": false }
+    ],
+    "mode": "night",
+    "backdrop": "street",
+    "weather": "clear"
+  }
+}

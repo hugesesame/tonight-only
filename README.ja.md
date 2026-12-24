@@ -10,7 +10,7 @@
 
 ## 機能
 
-- **外枠 5 種**：Movie Palace、Art Deco、Streamline、Drive-In、Art House。劇場名は、それぞれの時代に合う書体で装飾部分に入ります。
+- **外枠 6 種**：Movie Palace、Art Deco、Streamline、Drive-In、Art House、Airport。劇場名は、それぞれの時代に合う書体で装飾部分に入ります。
 - **Reader Board 3 種**：Changeable（差し替え文字）、Black Felt、LED Dot。最大 6 行で、行ごとに赤文字にできます。
 - **電飾 6 種**：Off、Steady、Chase、Alternate、Twinkle、Wave。速さ、明るさ、電球の色を調整でき、電球は枠ごとに非表示にもできます。
 - **Night / Day モード**：操作画面だけでなく、看板と背景も昼夜で変わります。
@@ -55,6 +55,14 @@
 **Save Image** をクリックすると、看板を PNG 画像にできます。**Wide**（横長）、**Square**（正方形）、**Tall**（縦長）から選び、保存かコピーをします。スマホでは、アプリを選んで共有できます。
 
 今の看板が、電球がすべて灯った状態で写ります。カウントダウンは、画像を作った時の残り時間のまま止まります。
+
+## Airport（空港）
+
+![Airport の出発案内](screenshots/airport.png)
+
+**Airport** は、列と時計が付いた空港の出発案内です。前後に空白を入れた `/` で区切ると、列に分かれます（例：`19:00 / Paris / A12 / On Time`）。順番は Time、To、Gate、Status です。`/` のない行は、横いっぱいに出ます。行の横の **A** をクリックすると、その行の Status が目立つ色になります。
+
+文字板の種類、文字の傾き、電飾は使いません。ほかの外枠に戻すと、前の設定に戻ります。**Load Airport Sample** をクリックすると見本が出ます。同じデザインのファイルもあります（[airport.json](samples/airport.json)）。
 
 ## クリスマスの見本
 

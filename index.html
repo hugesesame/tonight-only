@@ -59,8 +59,8 @@ button{cursor:pointer}
 .idle{cursor:none}
 .idle [data-row]{cursor:none!important}
 
-#frames{grid-column:1;border:0;margin:0;min-width:0;padding:12px 16px 14px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;border-top:1px solid var(--rule)}
-#frames label{position:relative;cursor:pointer;display:block;max-width:230px}
+#frames{grid-column:1;border:0;margin:0;min-width:0;padding:12px 16px 14px;display:flex;gap:14px;overflow-x:auto;border-top:1px solid var(--rule)}
+#frames label{position:relative;cursor:pointer;display:block;flex:1 0 118px;max-width:230px}
 #frames input,.seg input,.swatches input{position:absolute;opacity:0;width:100%;height:100%;inset:0;margin:0;cursor:pointer}
 #frames .thumb{display:block;aspect-ratio:16/9;overflow:hidden;background:var(--void);pointer-events:none}
 #frames svg{width:100%;height:100%;display:block}
@@ -158,7 +158,15 @@ footer .btns{display:grid;grid-template-columns:1fr auto;gap:8px}
 #help [lang=ja]{font-family:"Barlow Semi Condensed","Hiragino Sans","Yu Gothic UI","Noto Sans JP",sans-serif}
 #help .body[lang=ja]{font-size:15px;line-height:1.65}
 #countset .txt+.lab{margin-top:11px}
-#counthint{margin:8px 0 0;color:var(--soft);font-size:14px}
+#lines.flights .txt{font:500 17px/1 "Barlow Semi Condensed",sans-serif;letter-spacing:0;padding-top:0;text-transform:none}
+#boardwhy,#lightwhy{margin:0 0 9px}
+.seg:has(:disabled),.swatches:has(:disabled){opacity:.45}
+.seg label:has(:disabled):hover{background:var(--field)}
+.seg label:has(:disabled:checked){background:var(--notch);color:var(--panel)}
+.seg input:disabled,.swatches input:disabled{opacity:0;cursor:default}
+.check:has(:disabled){color:var(--soft);cursor:default}
+#splithint,#counthint{margin:8px 0 0}
+.tip,#counthint{color:var(--soft);font-size:14px}
 .files .check+.link{margin:0}
 .files{display:flex;justify-content:space-between}
 #shot{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:20px 24px;border:1px solid var(--rule);border-radius:2px;background:var(--panel);color:var(--ink);overflow-y:auto}
@@ -214,6 +222,7 @@ html:has(#stage.full){overflow:hidden}
   #mode label{padding:10px 2px}
   #lines li{padding-left:34px}
   #lines .txt{height:48px;font-size:25px}
+  #lines.flights .txt{font-size:17px}
   .ico{width:44px;height:46px}
   .ins{left:-12px;top:-23px;width:44px;height:44px}
   .ins::after{display:none}
@@ -269,9 +278,11 @@ html:has(#stage.full){overflow:hidden}
   <div id="scroll">
     <section><label class="lab" for="name">Theater Name</label><input class="txt" id="name" maxlength="28" autocomplete="off" spellcheck="false" placeholder="No Name"></section>
     <section><h2>Reader Board</h2>
-      <div id="board" class="seg c3" role="radiogroup" aria-label="Reader Board Style"></div>
+      <div id="board" class="seg c3" role="radiogroup" aria-label="Reader Board Style" aria-describedby="boardwhy"></div>
+      <p class="tip" id="boardwhy" hidden>Airport uses its own board. Your choice returns with the other frames.</p>
       <div id="msgs" class="seg" role="radiogroup" aria-label="Message To Edit" hidden></div>
       <ul id="lines"></ul>
+      <p class="tip" id="splithint" hidden>Type / with a space on each side to fill the columns: 19:00 / Paris / A12 / On Time</p>
       <div class="files"><button class="link" id="add">Add Line</button><button class="link" id="addmsg">Add Message</button></div>
       <div id="msgset" hidden>
         <div class="files"><button class="link" id="preview">Preview Messages</button><button class="link" id="dropmsg">Remove Message</button></div>
@@ -290,6 +301,7 @@ html:has(#stage.full){overflow:hidden}
       </div>
     </section>
     <section><h2>Lights</h2>
+      <p class="tip" id="lightwhy" hidden>Airport has no bulbs.</p>
       <div id="pattern" class="seg c3" role="radiogroup" aria-label="Light Pattern"></div>
       <div class="range"><label for="speed">Speed</label><input type="range" id="speed" style="--steps:9" min="1" max="10" step="1"></div>
       <div class="range"><label for="bright">Brightness</label><input type="range" id="bright" style="--steps:8" min="2" max="10" step="1"></div>
@@ -300,7 +312,7 @@ html:has(#stage.full){overflow:hidden}
       <div class="row"><span>Weather</span><div id="weather" class="seg c2" role="radiogroup" aria-label="Weather"></div></div>
       <div class="files"><button class="link" id="save">Save Design</button><button class="link" id="load">Load Design</button><button class="link" id="reset">Reset Design</button></div>
       <div class="files"><button class="link" id="share">Copy Link</button><button class="link" id="shotopen" aria-haspopup="dialog">Save Image</button></div>
-      <div class="files"><button class="link" id="xmas">Load Christmas Sample</button></div>
+      <div class="files"><button class="link" id="xmas">Load Christmas Sample</button><button class="link" id="airport">Load Airport Sample</button></div>
       <input type="file" id="file" accept=".json,application/json" hidden></section>
   </div>
   <footer><div class="btns"><button class="btn main" id="open">Open Output Window</button><button class="btn" id="full">Full Screen</button></div>
@@ -340,17 +352,24 @@ html:has(#stage.full){overflow:hidden}
     </dl>
     <h3>Frame And Lights</h3>
     <dl>
-      <div><dt>Frame</dt><dd>Pick one of the five frames under the sign. Your theater name is set into the frame.</dd></div>
+      <div><dt>Frame</dt><dd>Pick a frame under the sign. Your theater name is set into the frame.</dd></div>
       <div><dt>Lights</dt><dd>Choose a pattern, then set its speed, brightness, and bulb color.</dd></div>
       <div><dt>No Bulbs</dt><dd>Turn off <b>Show Bulbs On This Frame</b>. Each frame remembers its own setting.</dd></div>
       <div><dt>Night / Day</dt><dd>Changes the sign, its surroundings, and these controls.</dd></div>
       <div><dt>Lighting Up</dt><dd>The sign goes dark and lights up again when you click <b>Full Screen</b>. Click or press a key to skip ahead. It does not play in the output window, or if your device is set to reduce motion.</dd></div>
     </dl>
+    <h3>Airport</h3>
+    <dl>
+      <div><dt>Columns</dt><dd>Type <b>/</b> with a space on each side: <b>19:00 / Paris / A12 / On Time</b>. The order is Time, To, Gate, Status. Leave a column blank with <b>/ /</b>. A line without <b>/</b> runs across the board.</dd></div>
+      <div><dt>Status Color</dt><dd>Click <b>A</b> beside a line to make its status stand out.</dd></div>
+      <div><dt>Clock</dt><dd>The corner shows the time where the sign is being viewed.</dd></div>
+      <div><dt>Settings Not Used</dt><dd>Reader board styles, letter tilt, and lights are turned off here. They return when you pick another frame.</dd></div>
+    </dl>
     <h3>Changing Messages</h3>
     <dl>
       <div><dt>Add A Message</dt><dd>Click <b>Add Message</b>. A sign holds up to three. Pick <b>Message 1</b>, <b>2</b>, or <b>3</b> to edit it.</dd></div>
       <div><dt>Where They Change</dt><dd>In links, full screen, and the output window. Here the sign stays on the message you are editing. Click <b>Preview Messages</b> to watch them once.</dd></div>
-      <div><dt>How They Change</dt><dd>Letters come off and go on one at a time. <b>LED Dot</b> scrolls sideways. <b>Hold Time</b> sets how long each message stays, from 2 to 12 seconds.</dd></div>
+      <div><dt>How They Change</dt><dd>Letters come off and go on one at a time. <b>LED Dot</b> scrolls sideways. <b>Airport</b> turns over row by row. <b>Hold Time</b> sets how long each message stays, from 2 to 12 seconds.</dd></div>
       <div><dt>Stop At The Last</dt><dd>Turn off <b>Start Over After The Last</b>. This suits an announcement.</dd></div>
     </dl>
     <h3>Countdown</h3>
@@ -409,17 +428,24 @@ html:has(#stage.full){overflow:hidden}
     </dl>
     <h3>外枠と電飾</h3>
     <dl>
-      <div><dt>外枠</dt><dd>看板の下に並ぶ 5 種類から選びます。劇場名は外枠の中に入ります。</dd></div>
+      <div><dt>外枠</dt><dd>看板の下から選びます。劇場名は外枠の中に入ります。</dd></div>
       <div><dt>Lights</dt><dd>光り方を選び、速さ、明るさ、電球の色を調整します。</dd></div>
       <div><dt>電球を消す</dt><dd><b>Show Bulbs On This Frame</b> をオフにします。設定は外枠ごとに残ります。</dd></div>
       <div><dt>Night / Day</dt><dd>看板、背景、操作画面の昼夜を切り替えます。</dd></div>
       <div><dt>点灯の演出</dt><dd><b>Full Screen</b> をクリックすると、一度暗くなってから順に点灯します。クリックかキー操作で飛ばせます。出力ウィンドウと、「視差効果を減らす」を設定した端末では再生しません。</dd></div>
     </dl>
+    <h3>Airport（空港）</h3>
+    <dl>
+      <div><dt>列に分ける</dt><dd>前後に空白を入れて <b>/</b> で区切ります。例: <b>19:00 / Paris / A12 / On Time</b>。順番は Time、To、Gate、Status です。空の列は <b>/ /</b> と書きます。<b>/</b> のない行は、横いっぱいに出ます。</dd></div>
+      <div><dt>Status の色</dt><dd>行の横の <b>A</b> をクリックすると、その行の Status が目立つ色になります。</dd></div>
+      <div><dt>時計</dt><dd>右上に、看板を見ている場所の今の時刻が出ます。</dd></div>
+      <div><dt>使わない設定</dt><dd>文字板の種類、文字の傾き、電飾は選べません。ほかの外枠に戻すと、前の設定に戻ります。</dd></div>
+    </dl>
     <h3>文言の入れ替え</h3>
     <dl>
       <div><dt>文言を足す</dt><dd><b>Add Message</b> をクリックします。最大 3 枚です。<b>Message 1</b>〜<b>3</b> で、編集する文言を選びます。</dd></div>
       <div><dt>入れ替わる場面</dt><dd>リンク、フルスクリーン、出力ウィンドウで入れ替わります。この画面では、編集中の文言が出たままです。<b>Preview Messages</b> で一通り確認できます。</dd></div>
-      <div><dt>入れ替わり方</dt><dd>文字が 1 枚ずつ外れ、次の文字が 1 枚ずつ入ります。<b>LED Dot</b> は横に流れます。<b>Hold Time</b> で、1 枚を見せる長さを 2〜12 秒で選べます。</dd></div>
+      <div><dt>入れ替わり方</dt><dd>文字が 1 枚ずつ外れ、次の文字が 1 枚ずつ入ります。<b>LED Dot</b> は横に流れます。<b>Airport</b> は上の行から順にめくれます。<b>Hold Time</b> で、1 枚を見せる長さを 2〜12 秒で選べます。</dd></div>
       <div><dt>最後で止める</dt><dd><b>Start Over After The Last</b> をオフにします。重大発表などに向いています。</dd></div>
     </dl>
     <h3>カウントダウン</h3>
@@ -469,7 +495,7 @@ if (isOutput) { document.documentElement.classList.add('output'); document.title
 const $ = id => document.getElementById(id);
 
 /* ---------- State ---------- */
-const FRAMES = {palace:'Movie Palace', deco:'Art Deco', stream:'Streamline', drivein:'Drive-In', arthouse:'Art House'};
+const FRAMES = {palace:'Movie Palace', deco:'Art Deco', stream:'Streamline', drivein:'Drive-In', arthouse:'Art House', airport:'Airport'};
 const OPTIONS = {
   frame: FRAMES,
   board: {letter:'Changeable', felt:'Black Felt', led:'LED Dot'},
@@ -481,12 +507,12 @@ const OPTIONS = {
 };
 const COLORS = {warm:['#ffc864'], ivory:['#ffeccb'], amber:['#ff9626'], red:['#ff4433'], multi:['#ffc864','#ff4a3c','#4fd98a','#55a8ff']};
 const RANGES = {tilt:[0,10], speed:[1,10], bright:[2,10], hold:[2,12]};
-const MAX_LINES = 6, MAX_MSGS = 3, KEY = 'tonight-only';
+const MAX_LINES = 6, MAX_MSGS = 3, MAX_TEXT = 60, KEY = 'tonight-only';
 const defaults = () => ({
   name:'Starlight', frame:'palace', board:'letter',
   lines:[{t:'Tonight Only',red:true},{t:'The Midnight Matinee',red:false},{t:'Doors Open At 7',red:false}],
   tilt:4, pattern:'chase', speed:5, bright:8, color:'warm', mode:'night', backdrop:'street', weather:'clear',
-  bulbs:{palace:true, deco:true, stream:true, drivein:true, arthouse:false},
+  bulbs:{palace:true, deco:true, stream:true, drivein:true, arthouse:false, airport:false},
   count:{on:false, at:null, done:'Happy New Year', fire:true},
   more:[], hold:5, loop:true
 });
@@ -500,13 +526,22 @@ const XMAS = {
   tilt:5, pattern:'twinkle', speed:4, bright:9, color:'multi', mode:'night', backdrop:'street', weather:'snow',
   bulbs:{palace:true, deco:true, stream:true, drivein:true, arthouse:true}
 };
+/* Same design as samples/airport.json. */
+const AIRPORT = {
+  name:'Departures', frame:'airport', board:'letter',
+  lines:[{t:'17:30 / Office / 1F / Closed',red:false},{t:'18:15 / Dinner With Everyone / A12 / On Time',red:false},{t:'20:00 / Karaoke / B7 / Boarding',red:true},{t:'22:45 / One More Drink / C3 / Delayed',red:true},{t:'23:50 / Last Train Home / 2 / On Time',red:false}],
+  mode:'night', backdrop:'street', weather:'clear'
+};
+/* The Airport frame has its own board and no bulbs. The chosen board and bulbs stay stored for the other frames. */
+const isAirport = s => s.frame === 'airport';
+const boardOf = s => isAirport(s) ? 'flights' : s.board;
 function clean(o) {
   const s = defaults();
   if (!o || typeof o !== 'object') return s;
   if (typeof o.name === 'string') s.name = o.name.slice(0, 28);
   for (const k in OPTIONS) if (Object.hasOwn(OPTIONS[k], o[k])) s[k] = o[k];
   for (const k in RANGES) if (Number.isFinite(o[k])) s[k] = Math.min(RANGES[k][1], Math.max(RANGES[k][0], o[k]));
-  const rows = a => a.slice(0, MAX_LINES).map(l => ({t:String(l?.t ?? '').slice(0, 40), red:!!l?.red}));
+  const rows = a => a.slice(0, MAX_LINES).map(l => ({t:String(l?.t ?? '').slice(0, MAX_TEXT), red:!!l?.red}));
   const full = a => Array.isArray(a) && a.length > 0;
   if (full(o.lines)) s.lines = rows(o.lines);
   if (Array.isArray(o.more)) s.more = o.more.filter(full).slice(0, MAX_MSGS - 1).map(rows);
@@ -541,7 +576,8 @@ function readLink() {
     const [, name, frame, board, lines, tilt, pattern, speed, bright, color, mode, backdrop, on, count, extra, weather] = d;
     const unpack = a => a.map(l => ({t:l[0], red:l[1]})), [hold, loop, ...more] = Array.isArray(extra) ? extra : [];
     return clean({weather, name, frame, board, lines:unpack(lines), more:more.map(unpack), hold, loop:loop !== 0, tilt, pattern, speed, bright, color, mode, backdrop,
-      bulbs:Object.fromEntries(Object.keys(FRAMES).map((k, i) => [k, String(on)[i] === '1'])),
+      /* A link made before a frame existed has no digit for it. */
+      bulbs:Object.fromEntries(Object.keys(FRAMES).slice(0, String(on).length).map((k, i) => [k, String(on)[i] === '1'])),
       count:Array.isArray(count) ? {on:true, at:count[0] * 1000, done:count[1], fire:count[2] === 1} : null});
   } catch { return null; }
 }
@@ -733,6 +769,19 @@ const BUILD = {
       `fill="${night ? '#fffaf0' : '#1b1c1e'}"`], {anchor:'start', track:.13});
     return {body, lit:nm, board:[210,288,1180,418], wall:'concrete',
       bulbs:[along('M200 749H1400', 40, 8.5)], rail:'<rect x="180" y="734" width="1240" height="32" fill="#0e0f10"/>'};
+  },
+
+  airport(p, s, night) {
+    const now = new Date(), time = [now.getHours(), now.getMinutes()].map(v => String(v).padStart(2, '0')).join(':'), font = '600 $px "Barlow Semi Condensed"';
+    const plane = 'M0-34C4-34 6-28 6-22V-8L34 8V15L6 6V22L14 28V33L0 29L-14 33V28L-6 22V6L-34 15V8L-6-8V-22C-6-28-4-34 0-34Z';
+    const body = `<path d="M380-1800V112M1220-1800V112" stroke="${night ? '#4a5260' : '#8b949b'}" stroke-width="16"/><path d="M376-1800V112M1216-1800V112" stroke="#fff" stroke-opacity=".35" stroke-width="3"/>
+      <path d="M340 92H420V114H340ZM1180 92H1260V114H1180Z" fill="#30353d"/>
+      <g filter="url(#${p}sh)"><rect x="104" y="108" width="1392" height="676" rx="7" fill="#15181d"/></g>
+      <path d="M110 110H1490" stroke="#6d757f" stroke-width="2.5"/><path d="M106 116V776M1494 116V776" stroke="#3b414a" stroke-width="2"/>`;
+    const lit = `<rect x="128" y="132" width="1344" height="116" fill="#17428c"/>
+      <rect x="156" y="152" width="76" height="76" rx="5" fill="#ffc72c"/><path d="${plane}" transform="translate(194 190) rotate(45) scale(.92)" fill="#0b1a36"/>`
+      + lettering(s.name, font, 262, 190, 900, 76, ['fill="#fff"'], {anchor:'start'}) + lettering(time, font, 1440, 190, 260, 62, ['fill="#fff"'], {anchor:'end'});
+    return {body, lit, board:[128,248,1344,512], wall:'terminal', bulbs:[]};
   }
 };
 
@@ -742,6 +791,7 @@ const WALLS = {
   stucco:{n:'#27333d', d:'#dfd8c8', flat:true, w:200, h:150, ln:'#1d2730', ld:'#cbc3b1'},
   concrete:{n:'#2b2c2f', d:'#b9bab6', w:520, h:360, ln:'#1f2022', ld:'#a3a4a0'}
 };
+const FLOOR = 852;
 function wall(p, s, kind, night) {
   const big = 'x="-2400" y="-1800" width="6400" height="4600"';
   if (s.backdrop === 'plain') return `<rect ${big} fill="${night ? '#050506' : '#dfe4e3'}"/>`;
@@ -750,6 +800,23 @@ function wall(p, s, kind, night) {
     const stars = night ? Array.from({length:150}, (_, i) => `<circle cx="${f1(rand(i, 1) * 4200 - 1300)}" cy="${f1(rand(i, 2) * 1300 - 750)}" r="${f1(.7 + rand(i, 3) * 1.5)}" opacity="${f1(.3 + rand(i, 4) * .6)}"/>`).join('') : '';
     const mesa = 'M-2400 2800V852H-700L-620 806H-260L-200 846H120L230 822L420 858H900L1010 800H1210L1290 838H1640L1760 790H2100L2180 850H4000V2800Z';
     return `<defs>${g}</defs><rect ${big} fill="url(#${p}sky)"/><g fill="#fff">${stars}</g><path d="${mesa}" fill="${night ? '#150f22' : '#a7866a'}"/>`;
+  }
+  if (kind === 'terminal') {
+    /* A glass wall over the runway. The floor starts at FLOOR. */
+    const g = grad(p + 'dusk', night ? [[0,'#070d20'],[.6,'#13284a'],[1,'#3f6480']] : [[0,'#8fc0dc'],[1,'#e4eff0']], 'gradientUnits="userSpaceOnUse" x1="0" y1="-300" x2="0" y2="800"');
+    const far = night ? '#0a1322' : '#93a6ab', bar = night ? '#1c2533' : '#f3f5f3', edge = night ? '#33435a' : '#b9c4c5';
+    const lamps = night ? Array.from({length:90}, (_, i) => `<circle cx="${-2380 + i * 71}" cy="${818 + i % 3 * 7}" r="3.2" fill="${['#ffd27a','#7fc4ff','#ffd27a'][i % 3]}"/>`).join('') : '';
+    let bars = '';
+    for (let x = -2360; x < 4000; x += 360) bars += `M${x} -1800V${FLOOR}`;
+    for (let y = -1650; y < FLOOR; y += 420) bars += `M-2400 ${y}H4000`;
+    const tower = 'M40 806V640H22L12 596H98L88 640H70V806ZM22 590L30 574H80L88 590Z', fin = 'M1508 806L1524 760L1572 640H1620L1604 760L1660 806Z';
+    /* Rows of seats fill the floor of a tall screen. A wide one stops above them. */
+    const shine = grad(p + 'floor', night ? [[0,'#22304a'],[.3,'#161d28'],[1,'#10151d']] : [[0,'#dfe5e4'],[.3,'#c9d0cf'],[1,'#b7bfbe']]), seat = night ? '#0c1119' : '#5c6a70', rim = night ? '#2c3a50' : '#7d8b90';
+    const bench = (y, z, off) => Array.from({length:Math.ceil(6400 / (520 * z))}, (_, i) => `<g transform="translate(${-2400 + off + i * 520 * z} ${y}) scale(${z})"><path d="M30 118H410V130H30ZM70 130H82V186H70ZM358 130H370V186H358ZM52 184H100V192H52ZM340 184H388V192H340Z" fill="${rim}"/>${[0,1,2,3].map(j => `<path d="${rr(30 + j * 97, 0, 88, 92, 12)}M${30 + j * 97} 98H${118 + j * 97}V118H${30 + j * 97}Z" fill="${seat}"/>`).join('')}</g>`).join('');
+    return `<defs>${g}${shine}</defs><rect ${big} fill="url(#${p}dusk)"/><path d="M-2400 ${FLOOR}V806H4000V${FLOOR}ZM-900 806V770H-420V806ZM1900 806V778H2500V806Z${tower}${fin}" fill="${far}"/>
+      ${night ? '<path d="M18 602H92L86 630H24Z" fill="#ffdf9a"/>' : ''}${lamps}
+      <path d="${bars}" stroke="${edge}" stroke-width="16"/><path d="${bars}" stroke="${bar}" stroke-width="11"/>
+      <rect x="-2400" y="${FLOOR}" width="6400" height="1500" fill="url(#${p}floor)"/><path d="M-2400 ${FLOOR}H4000" stroke="${edge}" stroke-width="5"/>${bench(1050, 1, 60)}${bench(1390, 1.35, -150)}`;
   }
   const c = WALLS[kind], l = night ? c.ln : c.ld;
   const joints = c.brick ? `<path d="M0 1H${c.w}M1 0V${c.h}M0 ${c.h + 1}H${c.w}M${c.w / 2} ${c.h}V${c.h * 2}" stroke="${l}" stroke-width="3" fill="none"/>` : `<path d="M0 1H${c.w}${c.flat ? '' : `M1 0V${c.h}`}" stroke="${l}" stroke-width="3" fill="none"/>`;
@@ -775,7 +842,7 @@ function current(s, k = page) {
   if (alone(s) && n <= 0) return {...s, lines:[{t:s.count.done, red:true, clock:true}]};
   const time = n > 0 && n < Infinity && {t:clockText(n), red:true, clock:true, say:'Countdown to ' + new Date(s.count.at).toLocaleString('en-US', {dateStyle:'long', timeStyle:'short'})};
   if (alone(s)) return {...s, lines:[time]};
-  const v = {...s, lines};
+  const v = {...s, lines, all};
   if (time) {
     /* Blank rows keep the time in one place while messages of different lengths pass above it. */
     const rows = Math.max(...all.map(m => hasText(m) ? m.length : 0));
@@ -787,9 +854,10 @@ function current(s, k = page) {
   if (s.more.length) v.grid = {rows:Math.max(...all.map(m => m.length)) + (time ? 1 : 0), cols:Math.max(...all.flat().map(l => ledText(l.t).length))};
   return v;
 }
-let face = {t:'', rows:0};
+let face = {t:'', rows:0}, minute = 0;
 /* Each second swaps only the row with the time. A change of length lays out the whole board again. */
 function tick() {
+  if (isAirport(S) && minute !== Math.floor(Date.now() / 6e4)) return render();
   if (!S.count.on) return;
   const v = current(S), c = v.lines.at(-1);
   if (c.t === face.t && v.lines.length === face.rows) return;
@@ -808,7 +876,61 @@ const LED = ('0000000000 00005F0000 0007000700 147F147F14 242A7F2A12 2313086462 
 function ledText(t) {
   return t.toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-').replace(/[^ -Z]/g, ' ');
 }
+/* A slash with a space on each side starts the next column, so dates like 12/24 stay whole. */
+const HEADS = ['Time', 'To', 'Gate', 'Status'], SIGNAGE = `"Barlow Semi Condensed","Hiragino Sans","Yu Gothic UI","Noto Sans JP",sans-serif`;
+function cells(l) {
+  if (l.clock) return [l.t];
+  const c = l.t.split(/\s\/(?=\s|$)|\s*／\s*/).map(t => t.trim());
+  return c.length > 4 ? [...c.slice(0, 3), c.slice(3).join(' / ')] : c;
+}
+function flights(p, s, [x, y, w, h], night) {
+  const n = s.lines.length, pad = 32, left = x + pad, room = w - pad * 2, font = `500 $px ${SIGNAGE}`, width = t => measure(font, t);
+  const text = (t, at, base, size, sx, fill, extra = '') => t && `<text transform="translate(${f1(at)} ${f1(base)}) scale(${sx.toFixed(3)} 1)" font-size="${f1(size)}" fill="${fill}" ${extra}>${esc(t)}</text>`;
+  const fit = (want, wide) => { const k = Math.min(1, room / (wide * want)), sx = Math.max(.78, k); return [want * k / sx, sx]; };
+  /* Every message shares the column widths, so the columns hold still when messages change. */
+  const table = (s.all || [s.lines]).flat().map(cells).filter(c => c.length > 1), here = s.lines.some(l => cells(l).length > 1);
+  const cols = Math.max(0, ...table.map(c => c.length)), band = cols ? 54 : 0, rowH = here ? Math.min((h - band) / n, 100) : (h - band) / n;
+  let out = `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#081735"/>`;
+  for (let i = 0; (i + .5) * rowH < h - band; i++) {
+    const top = y + band + i * rowH;
+    if (i % 2) out += `<rect x="${x}" y="${f1(top)}" width="${w}" height="${f1(Math.min(rowH, y + h - top))}" fill="#0d2148"/>`;
+  }
+  if (band) out += `<rect x="${x}" y="${y}" width="${w}" height="${band}" fill="#0f2f68"/>`;
+  let size = Math.min(rowH * .56, h * .3), sx = 1, at = [];
+  if (cols) {
+    const wide = HEADS.slice(0, cols).map((t, i) => Math.max(width(t) * 31 / size, ...table.map(c => width(c[i] || '')))), gap = .8;
+    [size, sx] = fit(size, wide.reduce((a, b) => a + b, 0) + gap * (cols - 1));
+    /* Spare room goes mostly after the destination. */
+    const u = size * sx, spare = room - (wide.reduce((a, b) => a + b, 0) + gap * (cols - 1)) * u, share = cols < 3 ? [.1] : cols < 4 ? [.12, .6] : [.1, .5, .24];
+    let cx = left;
+    at = wide.map((v, i) => { const here = cx; cx += (v + gap) * u + spare * (share[i] || 0); return here; });
+  }
+  const flap = (mid, inner) => `<g data-mid="${f1(mid)}">${inner}</g>`;
+  let words = here ? flap(y + band / 2, HEADS.slice(0, cols).map((t, i) => text(t, at[i], y + band / 2 + 11, 31, 1, '#b9d0f2')).join('')) : '', time = '';
+  s.lines.forEach((l, i) => {
+    const mid = y + band + rowH * (i + .5), c = cells(l);
+    if (l.clock) {
+      /* Each digit has its own place, so the time holds still as it changes. The last seconds and the ending stand alone. */
+      const solo = n === 1 && !s.all, lead = solo ? '' : 'Departs In', digit = Math.max(...[...'0123456789'].map(width)), ch = solo && !/^\d+$/.test(l.t) ? [l.t] : [...l.t];
+      const adv = ch.map(q => /^\d$/.test(q) ? digit : width(q)), total = adv.reduce((a, b) => a + b, 0) + (lead && width(lead) + .5);
+      const [z, zx] = fit(solo ? h * (/^\d+$/.test(l.t) ? .8 : .3) : size, total), base = mid + z * .35;
+      let cx = solo ? x + (w - total * z * zx) / 2 : left;
+      if (lead) { time += text(lead, cx, base, z, zx, '#fff'); cx += (width(lead) + .5) * z * zx; }
+      ch.forEach((q, j) => { time += text(q, cx + (adv[j] - width(q)) / 2 * z * zx, base, z, zx, '#ffc72c'); cx += adv[j] * z * zx; });
+      return;
+    }
+    if (!l.t.trim()) return;
+    const mark = '#ff8d6b';
+    if (c.length < 2) { const [z, zx] = fit(size, width(c[0])); words += flap(mid, text(c[0], left, mid + z * .35, z, zx, l.red ? mark : '#fff')); return; }
+    words += flap(mid, c.map((t, j) => text(t, at[j], mid + size * .35, size, sx, j === 3 ? (l.red ? mark : '#b9d0f2') : l.red && c.length < 4 ? mark : '#fff')).join(''));
+  });
+  const type = `font-family='${SIGNAGE}' font-weight="500"`;
+  out += `<g data-face ${type}>${words}</g>${time && `<g data-clock ${type}>${time}</g>`}`;
+  s.lines.forEach((l, i) => out += `<rect data-row="${l.clock ? 'clock' : i}" x="${x}" y="${f1(y + band + rowH * i)}" width="${w}" height="${f1(rowH)}" fill="transparent"/>`);
+  return out;
+}
 function board(p, s, [x, y, w, h], night) {
+  if (isAirport(s)) return flights(p, s, [x, y, w, h], night);
   const n = s.lines.length, rowH = h / n;
   /* Words sit in data-face, which changes with the message. The time sits outside it. */
   let out = '', words = '', time = '';
@@ -887,7 +1009,7 @@ function sign(p, s, thumb) {
   const c = COLORS[s.color];
   const dots = thumb ? bulbs.map(b => `<circle cx="${f1(b.x)}" cy="${f1(b.y)}" r="${b.r + 2}" fill="${s.pattern === 'off' ? '#b9ad97' : night ? c[b.i % c.length] : '#fff3d2'}"/>`).join('') : '';
   const view = thumb ? '60 0 1480 880' : '0 0 1600 900';
-  const label = [s.name, ...s.lines.map(l => l.say || l.t)].filter(Boolean).join('. ');
+  const label = [s.name, ...s.lines.map(l => l.say || (isAirport(s) ? cells(l).filter(Boolean).join(', ') : l.t))].filter(Boolean).join('. ');
   const back = wall(p, s, f.wall, night);
   return {bulbs, board:f.board, back:`<svg viewBox="${view}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${back}</svg>`, svg:`<svg viewBox="${view}" preserveAspectRatio="xMidYMid ${thumb ? 'slice' : 'meet'}" ${thumb ? 'aria-hidden="true"' : `role="img" aria-label="${esc(label)}"`}>${defs(p, night)}${thumb ? back : ''}
     <g ${night ? 'style="filter:brightness(.74)"' : ''}>${f.body}${show && f.rail || ''}</g>${board(p, s, f.board, night)}${f.lit}${dots}</svg>`};
@@ -978,7 +1100,7 @@ function paint(now) {
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H);
   if (!bulbs.length) { if (lighting) shade(lt, k, ox, oy); }
   else drawBulbs(ctx, bulbs, levels, k, ox, oy, () => { if (lighting) shade(lt, k, ox, oy); });
-  if (snowing()) { ctx.setTransform(k, 0, 0, k, ox, oy); drawSnow(ctx, NEAR, viewBoxOf(W, H), lighting ? ramp(lt, .4, 1.8) : 1); }
+  if (snowing() && !indoors()) { ctx.setTransform(k, 0, 0, k, ox, oy); drawSnow(ctx, NEAR, viewBoxOf(W, H), lighting ? ramp(lt, .4, 1.8) : 1); }
 }
 function drawBulbs(ctx, bulbs, levels, k, ox, oy, between) {
   if (!sprites || spriteKey !== S.color) makeSprites();
@@ -1020,6 +1142,9 @@ function drawSnow(g, layers, {x0, y0, vw, vh, k}, alpha = 1) {
   });
   g.globalAlpha = 1;
 }
+/* At the airport the weather and the fireworks stay outside the glass. */
+const indoors = () => isAirport(S) && S.backdrop === 'street';
+const outside = (g, {x0, y0, vw}) => { if (indoors()) { g.beginPath(); g.rect(x0, y0, vw, FLOOR - y0); g.clip(); } };
 const viewBoxOf = (W, H) => { const k = Math.min(W / 1600, H / 900), vw = W / k, vh = H / k; return {k, vw, vh, x0:800 - vw / 2, y0:450 - vh / 2}; };
 /* White flakes need a duller sky by day. */
 const overcast = (g, W, H) => { if (S.mode === 'day') { g.fillStyle = 'rgba(70,92,116,.42)'; g.fillRect(0, 0, W, H); } };
@@ -1042,11 +1167,12 @@ function drawSky() {
   skyLit = true;
   const view = viewBoxOf(W, H), {k, vw, vh, x0, y0} = view;
   air.setTransform(1, 0, 0, 1, 0, 0); air.globalCompositeOperation = 'source-over'; air.globalAlpha = 1; air.clearRect(0, 0, W, H);
+  air.save(); air.setTransform(k, 0, 0, k, W / 2 - 800 * k, H / 2 - 450 * k); outside(air, view); air.setTransform(1, 0, 0, 1, 0, 0);
   if (snowing()) overcast(air, W, H);
   if (show) { air.fillStyle = `rgba(7,8,20,${.86 * ramp(t, -3, 0) * (1 - ramp(t, SHOW - 3, SHOW))})`; air.fillRect(0, 0, W, H); }
   air.setTransform(k, 0, 0, k, W / 2 - 800 * k, H / 2 - 450 * k);
   if (snowing()) drawSnow(air, FAR, view);
-  if (!show) return;
+  if (!show) return air.restore();
   air.globalCompositeOperation = 'lighter'; air.lineCap = 'round';
   /* A tall screen has open sky above the sign. A wide one has it at the sides. */
   const tall = 60 - y0 > 260, size = Math.max(vw, vh) * .2;
@@ -1084,6 +1210,7 @@ function drawSky() {
       air.stroke();
     }
   });
+  air.restore();
 }
 function stopFireTest() { fireTest = null; if (!isOutput) $('firetest').textContent = 'Preview Fireworks'; }
 
@@ -1098,7 +1225,7 @@ function render() {
   sky.after(box.firstElementChild);
   if (r.bulbs.length !== bulbs.length) levels = [];
   bulbs = r.bulbs; opening = r.board; dirty = true;
-  face = {t:v.lines.at(-1).t, rows:v.lines.length}; dressed = '';
+  face = {t:v.lines.at(-1).t, rows:v.lines.length}; dressed = ''; minute = Math.floor(Date.now() / 6e4);
   if (!isOutput) { countHint(); if (!playing()) { clearTimeout(thumbTimer); thumbTimer = setTimeout(thumbs, 120); } }
 }
 function thumbs() {
@@ -1136,7 +1263,7 @@ async function drawPicture(shape) {
     pen.drawImage(signImg, 0, 0, w, h);
     await new Promise(done => setTimeout(done, 150));
     pen.clearRect(0, 0, w, h); pen.drawImage(wallImg, 0, 0, w, h);
-    if (snowing()) { overcast(pen, w, h); units(); drawSnow(pen, FAR, view); pixels(); }
+    if (snowing()) { pen.save(); units(); outside(pen, view); pixels(); overcast(pen, w, h); units(); drawSnow(pen, FAR, view); pen.restore(); pixels(); }
     pen.drawImage(signImg, 0, 0, w, h);
   } finally { urls.forEach(url => URL.revokeObjectURL(url)); }
   if (r.bulbs.length) {
@@ -1145,7 +1272,7 @@ async function drawPicture(shape) {
     drawBulbs(lamps.getContext('2d'), r.bulbs, r.bulbs.map(() => S.pattern === 'off' ? 0 : 1), k, w / 2 - 800 * k, h / 2 - 450 * k);
     pen.drawImage(lamps, 0, 0);
   }
-  if (snowing()) { units(); drawSnow(pen, NEAR, view); pixels(); }
+  if (snowing() && !indoors()) { units(); drawSnow(pen, NEAR, view); pixels(); }
   const blob = await new Promise(done => out.toBlob(done, 'image/png'));
   if (!blob) throw new Error('No image');
   return {out, blob};
@@ -1171,7 +1298,7 @@ function turn(now) {
       else {
         const a = list[k % n], b = list[(k + 1) % n];
         next = a; u = swap ? (t - k * (S.hold + swap) - S.hold) / swap : 0;
-        if (u > 0) { from = a; if (S.board === 'led' || u >= OFF_END) next = b; }
+        if (u > 0) { from = a; if (boardOf(S) === 'led' || u >= OFF_END) next = b; }
       }
     }
   } else playFrom = null;
@@ -1182,6 +1309,18 @@ function turn(now) {
 function dress(from, u) {
   const face = stage.querySelector(':scope>svg [data-face]');
   if (!face) return;
+  if (boardOf(S) === 'flights') {
+    /* Rows turn over from the top, like the old flap boards. */
+    const rows = [...face.children], off = u < OFF_END, step = from === null ? '' : 'row' + u;
+    if (step === dressed) return;
+    dressed = step;
+    const go = (off ? u / OFF_END : Math.max(0, (u - ON_START) / (1 - ON_START))) * (rows.length + 1);
+    rows.forEach((g, i) => {
+      const k = off ? 1 - ramp(go, i, i + 2) : ramp(go, i, i + 2);
+      if (!step) g.removeAttribute('transform'); else g.setAttribute('transform', `translate(0 ${f1(g.dataset.mid * (1 - k))}) scale(1 ${k.toFixed(3)})`);
+    });
+    return;
+  }
   if (S.board === 'led') {
     const slot = face.parentNode, cols = +slot.dataset.cols, step = from === null ? '' : 'led' + Math.round(u * cols);
     if (step === dressed) return;
@@ -1274,7 +1413,7 @@ function controls() {
   const change = (k, v) => {
     S[k] = v;
     if (k === 'pattern') S.bulbs[S.frame] = true;
-    commit(); syncControls();
+    commit(); syncControls(); if (k === 'frame') syncLines();
   };
   for (const k of ['mode', 'board', 'pattern', 'backdrop', 'weather'])
     $(k).innerHTML = Object.entries(OPTIONS[k]).map(([v, l]) => `<label><input type="radio" name="${k}" value="${v}">${l}</label>`).join('');
@@ -1391,6 +1530,7 @@ function controls() {
     offer(file.name, data.design);
   });
   $('xmas').onclick = () => offer('Christmas Sample', XMAS);
+  $('airport').onclick = () => offer('Airport Sample', {...AIRPORT, mode:S.mode});
   /* Leaving a shared sign adds a history entry, so Back shows it again. */
   const leaveCard = () => {
     if (!document.documentElement.classList.contains('card')) return;
@@ -1498,7 +1638,9 @@ function syncLines() {
   $('msgs').style.gridTemplateColumns = `repeat(${S.more.length + 1},1fr)`;
   $('msgs').innerHTML = many ? pages(S).map((_, i) => `<label><input type="radio" name="msg" value="${i}"${i === edit ? ' checked' : ''}>Message ${i + 1}</label>`).join('') : '';
   $('addmsg').hidden = S.more.length >= MAX_MSGS - 1;
-  $('lines').innerHTML = now.map((l, i) => `<li><button class="ins" data-i="${i}" data-act="insert" aria-label="Insert Line Above Line ${i + 1}" title="Insert Line Here"${now.length >= MAX_LINES ? ' disabled' : ''}>${plus}</button><input class="txt${l.red ? ' red' : ''}" data-i="${i}" maxlength="40" autocomplete="off" spellcheck="false" aria-label="Line ${i + 1}" placeholder="Empty Line" value="${esc(l.t)}">
+  const air = isAirport(S);
+  $('lines').classList.toggle('flights', air); $('splithint').hidden = !air;
+  $('lines').innerHTML = now.map((l, i) => `<li><button class="ins" data-i="${i}" data-act="insert" aria-label="Insert Line Above Line ${i + 1}" title="Insert Line Here"${now.length >= MAX_LINES ? ' disabled' : ''}>${plus}</button><input class="txt${l.red ? ' red' : ''}" data-i="${i}" maxlength="${air ? MAX_TEXT : Math.max(40, l.t.length)}" autocomplete="off" spellcheck="false" aria-label="Line ${i + 1}" placeholder="Empty Line" value="${esc(l.t)}">
     <button class="ico redkey" data-i="${i}" aria-pressed="${l.red}" aria-label="Red Letters On Line ${i + 1}" title="Red Letters">A</button>
     <button class="ico" data-i="${i}" data-act="drop" aria-label="Remove Line ${i + 1}" title="Remove Line"${now.length < 2 ? ' disabled' : ''}>${cross}</button></li>`).join('');
   $('add').disabled = now.length >= MAX_LINES;
@@ -1513,9 +1655,15 @@ function syncControls() {
   if ($('countdone').value !== S.count.done) $('countdone').value = S.count.done;
   $('loop').checked = S.loop;
   $('bulbs').checked = S.bulbs[S.frame];
-  $('speed').disabled = S.pattern === 'off' || S.pattern === 'steady';
-  $('bright').disabled = S.pattern === 'off';
-  $('tilt').disabled = S.board === 'led';
+  const air = isAirport(S);
+  $('speed').disabled = air || S.pattern === 'off' || S.pattern === 'steady';
+  $('bright').disabled = air || S.pattern === 'off';
+  $('tilt').disabled = air || S.board === 'led';
+  $('boardwhy').hidden = $('lightwhy').hidden = !air; $('bulbs').disabled = air;
+  for (const k of ['board', 'pattern', 'color']) $(k).querySelectorAll('input').forEach(el => el.disabled = air);
+  /* Keep the chosen frame in view when the row scrolls. */
+  const row = $('frames'), pick = row.querySelector(':checked').parentNode;
+  if (pick.offsetLeft < row.scrollLeft || pick.offsetLeft + pick.offsetWidth > row.scrollLeft + row.clientWidth) row.scrollLeft = pick.offsetLeft - 20;
 }
 
 /* ---------- Start ---------- */
@@ -1530,7 +1678,7 @@ if (isOutput) {
 } else { controls(); syncControls(); syncLines(); }
 document.documentElement.dataset.mode = S.mode;
 new ResizeObserver(fit).observe(canvas); fit();
-Promise.allSettled(['400 20px "Limelight"','400 20px "Berkshire Swash"','400 20px "Yellowtail"','400 20px "Fontdiner Swanky"','400 20px "Bebas Neue"','400 20px "Jost"','600 20px "Jost"'].map(f => document.fonts.load(f)))
+Promise.allSettled(['400 20px "Limelight"','400 20px "Berkshire Swash"','400 20px "Yellowtail"','400 20px "Fontdiner Swanky"','400 20px "Bebas Neue"','400 20px "Jost"','600 20px "Jost"','500 20px "Barlow Semi Condensed"','600 20px "Barlow Semi Condensed"'].map(f => document.fonts.load(f)))
   .then(() => { render(); if (shared) lightUp(); requestAnimationFrame(paint); });
 </script>
 </body>
