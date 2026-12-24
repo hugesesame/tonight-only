@@ -59,8 +59,8 @@ button{cursor:pointer}
 .idle{cursor:none}
 .idle [data-row]{cursor:none!important}
 
-#frames{grid-column:1;border:0;margin:0;min-width:0;padding:12px 16px 14px;display:flex;gap:14px;overflow-x:auto;border-top:1px solid var(--rule)}
-#frames label{position:relative;cursor:pointer;display:block;flex:1 0 118px;max-width:230px}
+#frames{grid-column:1;border:0;margin:0;min-width:0;padding:12px 16px 14px;display:flex;gap:10px;overflow-x:auto;border-top:1px solid var(--rule)}
+#frames label{position:relative;cursor:pointer;display:block;flex:1 0 94px;max-width:230px}
 #frames input,.seg input,.swatches input{position:absolute;opacity:0;width:100%;height:100%;inset:0;margin:0;cursor:pointer}
 #frames .thumb{display:block;aspect-ratio:16/9;overflow:hidden;background:var(--void);pointer-events:none}
 #frames svg{width:100%;height:100%;display:block}
@@ -377,6 +377,10 @@ html:has(#stage.full){overflow:hidden}
     <dl>
       <div><dt>Name</dt><dd>Up to ten characters stack down the neon sign. A longer name runs down it on its side.</dd></div>
     </dl>
+    <h3>Pub</h3>
+    <dl>
+      <div><dt>Chalkboard</dt><dd>Lines are written in chalk, with upper and lower case as you type them. Click <b>A</b> beside a line for red capitals. <b>Letter Tilt</b> slopes each line.</dd></div>
+    </dl>
     <h3>Changing Messages</h3>
     <dl>
       <div><dt>Add A Message</dt><dd>Click <b>Add Message</b>. A sign holds up to three. Pick <b>Message 1</b>, <b>2</b>, or <b>3</b> to edit it.</dd></div>
@@ -464,6 +468,10 @@ html:has(#stage.full){overflow:hidden}
     <dl>
       <div><dt>店名</dt><dd>10 文字までは、縦のネオン看板に 1 文字ずつ積んで出します。それより長い名前は、横に倒して縦に流します。</dd></div>
     </dl>
+    <h3>Pub（パブ）</h3>
+    <dl>
+      <div><dt>黒板</dt><dd>文言はチョークの手書き風になります。大文字と小文字は、入力したとおりに出ます。行の横の <b>A</b> をクリックすると、赤い大文字になります。<b>Letter Tilt</b> で行の傾きを変えられます。</dd></div>
+    </dl>
     <h3>文言の入れ替え</h3>
     <dl>
       <div><dt>文言を足す</dt><dd><b>Add Message</b> をクリックします。最大 3 枚です。<b>Message 1</b>〜<b>3</b> で、編集する文言を選びます。</dd></div>
@@ -518,7 +526,7 @@ if (isOutput) { document.documentElement.classList.add('output'); document.title
 const $ = id => document.getElementById(id);
 
 /* ---------- State ---------- */
-const FRAMES = {palace:'Movie Palace', deco:'Art Deco', stream:'Streamline', drivein:'Drive-In', arthouse:'Art House', airport:'Airport', ballpark:'Ballpark', jazz:'Jazz Club'};
+const FRAMES = {palace:'Movie Palace', deco:'Art Deco', stream:'Streamline', drivein:'Drive-In', arthouse:'Art House', airport:'Airport', ballpark:'Ballpark', jazz:'Jazz Club', pub:'Pub'};
 const OPTIONS = {
   frame: FRAMES,
   board: {letter:'Changeable', felt:'Black Felt', led:'LED Dot'},
@@ -535,7 +543,7 @@ const defaults = () => ({
   name:'Starlight', frame:'palace', board:'letter',
   lines:[{t:'Tonight Only',red:true},{t:'The Midnight Matinee',red:false},{t:'Doors Open At 7',red:false}],
   tilt:4, pattern:'chase', speed:5, bright:8, color:'warm', mode:'night', backdrop:'street', weather:'clear',
-  bulbs:{palace:true, deco:true, stream:true, drivein:true, arthouse:false, airport:false, ballpark:true, jazz:true},
+  bulbs:{palace:true, deco:true, stream:true, drivein:true, arthouse:false, airport:false, ballpark:true, jazz:true, pub:true},
   count:{on:false, at:null, done:'Happy New Year', fire:true},
   more:[], hold:5, loop:true
 });
@@ -561,10 +569,11 @@ const BALLPARK = {
   lines:[{t:'Guests / 0 2 0 1 0 0 3 / 6 9 1',red:false},{t:'Home / 1 0 0 4 0 2 / 7 11 0',red:false},{t:'Saturday At 6',red:true}],
   tilt:3, pattern:'chase', speed:4, bright:8, color:'warm', mode:'night', backdrop:'street', weather:'clear'
 };
-/* Airport and Ballpark have their own boards. Airport has no bulbs. The chosen board and bulbs stay stored for the other frames. */
+/* Airport, Ballpark, and Pub have their own boards. Airport has no bulbs. The chosen board and bulbs stay stored for the other frames. */
 const OWN = {
   airport:{board:'flights', hint:'Type / with a space on each side to fill the columns: 19:00 / Paris / A12 / On Time'},
-  ballpark:{board:'score', hint:'Type / before a score: Emma Turns / 30. For innings, then runs, hits, and errors: Home / 1 0 4 / 5 8 0'}
+  ballpark:{board:'score', hint:'Type / before a score: Emma Turns / 30. For innings, then runs, hits, and errors: Home / 1 0 4 / 5 8 0'},
+  pub:{board:'chalk', hint:'The chalk keeps upper and lower case as you type them. A turns a line into red capitals.'}
 };
 const isAirport = s => s.frame === 'airport';
 const boardOf = s => OWN[s.frame]?.board || s.board;
@@ -868,6 +877,21 @@ const BUILD = {
     const lit = neon(p, 'M184 832V130A78 78 0 0 1 340 130V832Z', BLUE, 6, night) + neon(p, moon, GOLD, 5, night) + nm
       + `<g transform="translate(494 122) rotate(-5) scale(1.16)">${neon(p, horn, GOLD, 7, night)}${neon(p, valves, GOLD, 7, night)}</g>` + neon(p, note(1318, 190, 1) + note(1416, 286, .8), BLUE, 6, night);
     return {body, lit, board:[492,456,936,272], wall:'alley', bulbs:[along('M470 427H1450', 35, 8), along('M470 757H1450', 35, 8)]};
+  },
+
+  pub(p, s, night) {
+    const swag = 'M112 262Q284 322 456 262Q628 322 800 262Q972 322 1144 262Q1316 322 1488 262';
+    const lantern = x => `<path d="M${x} 372V398M${x - 18} 398H${x + 18}" stroke="#0d0f0d" stroke-width="5"/><path d="M${x - 17} 400H${x + 17}L${x + 13} 462H${x - 13}Z" fill="${night ? '#ffd587' : '#e9e3c8'}" stroke="#0d0f0d" stroke-width="5"/><path d="M${x} 400V462" stroke="#0d0f0d" stroke-width="2.5"/><path d="M${x - 9} 466H${x + 9}V474H${x - 9}Z" fill="#0d0f0d"/>`;
+    const body = `<g filter="url(#${p}sh)"><path d="M70 52H1530L1512 78H88Z" fill="#2b5b47"/><rect x="88" y="76" width="1424" height="166" fill="#15382b"/><path d="M80 240H1520V256H80Z" fill="#2b5b47"/></g>
+      <path d="M70 53H1530" stroke="#6f9a83" stroke-width="2.5"/><rect x="112" y="94" width="1376" height="130" fill="none" stroke="url(#${p}gold)" stroke-width="4"/><rect x="122" y="104" width="1356" height="110" fill="none" stroke="url(#${p}gold)" stroke-width="1.5"/>
+      <path d="${swag}" fill="none" stroke="#0c100d" stroke-width="3.5"/>
+      <g filter="url(#${p}sh)"><rect x="290" y="326" width="1020" height="444" rx="4" fill="#5d3a1f"/></g>
+      <path d="M290 326L322 358M1310 326L1278 358M290 770L322 738M1310 770L1278 738" stroke="#3c2411" stroke-width="3"/><rect x="293" y="329" width="1014" height="438" rx="3" fill="none" stroke="#8a5a32" stroke-width="3"/>`;
+    const nm = lettering(s.name, '400 $px "Berkshire Swash"', 800, 158, 1180, 112, [
+      `fill="#06140e" transform="translate(5 6)"`, ...(night ? [`fill="#ffcf6b" opacity=".45" filter="url(#${p}g22)"`] : []), `fill="url(#${p}gilt)" stroke="#5e3c0b" stroke-width="1.5"`]);
+    const lit = `<defs>${grad(p + 'gilt', [[0,'#fff0b8'],[.45,'#e9b949'],[.55,'#c98f28'],[1,'#f3d27c']], 'gradientUnits="userSpaceOnUse" x1="0" y1="100" x2="0" y2="215"')}</defs>` + nm
+      + [256, 1344].map(x => (night ? `<circle cx="${x}" cy="430" r="120" fill="url(#${p}spill)"/>` : '') + lantern(x)).join('');
+    return {body, lit, board:[316,352,968,392], wall:'tavern', bulbs:[along(swag, 43, 9).map(b => ({...b, y:b.y + 9}))]};
   }
 };
 
@@ -886,6 +910,25 @@ function wall(p, s, kind, night) {
     const stars = night ? Array.from({length:150}, (_, i) => `<circle cx="${f1(rand(i, 1) * 4200 - 1300)}" cy="${f1(rand(i, 2) * 1300 - 750)}" r="${f1(.7 + rand(i, 3) * 1.5)}" opacity="${f1(.3 + rand(i, 4) * .6)}"/>`).join('') : '';
     const mesa = 'M-2400 2800V852H-700L-620 806H-260L-200 846H120L230 822L420 858H900L1010 800H1210L1290 838H1640L1760 790H2100L2180 850H4000V2800Z';
     return `<defs>${g}</defs><rect ${big} fill="url(#${p}sky)"/><g fill="#fff">${stars}</g><path d="${mesa}" fill="${night ? '#150f22' : '#a7866a'}"/>`;
+  }
+  if (kind === 'tavern') {
+    /* Painted panels at street level, timber and plaster above, cobbles below. */
+    const green = night ? '#173a2d' : '#27604a', deep = night ? '#0d261d' : '#1b4737', edge = night ? '#2d5a47' : '#4c8a70', beam = night ? '#1b1410' : '#3f2c1f', plaster = night ? '#4b463d' : '#ece4cf', pane = night ? '#f3b95c' : '#a9c3c4', stone = night ? '#24252a' : '#a5a39c';
+    const glass = (x, y, w, h, n, m) => { let bars = ''; for (let i = 1; i < n; i++) bars += `M${f1(x + w * i / n)} ${y}V${y + h}`; for (let i = 1; i < m; i++) bars += `M${x} ${f1(y + h * i / m)}H${x + w}`; return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${pane}" stroke="${beam}" stroke-width="14"/><path d="${bars}" stroke="${beam}" stroke-width="5"/>`; };
+    let timber = '', bays = '';
+    for (let i = -8; i < 11; i++) { const x = 800 + (i - .5) * 370; timber += `M${x} -1800V20`; for (const y of [-1060, -1620]) if (i % 2) timber += `M${x} ${y}L${x + 370} ${y + 520}`; }
+    const blooms = (x, w) => Array.from({length:26}, (_, i) => `<circle cx="${f1(x + rand(i, x) * w)}" cy="${f1(724 + rand(i, x + 1) * 38)}" r="${f1(9 + rand(i, x + 2) * 7)}" fill="${['#2c5a30','#c8433c','#f0d9c4','#3a7040','#c8433c'][i % 5]}"/>`).join('');
+    for (const x of [-2220, -1700, -1180, -660, -140, 1440, 1960, 2480, 3000, 3520]) bays += glass(x + 8, 350, 284, 390, 4, 5) + `<g${night ? ' style="filter:brightness(.55)"' : ''}>${blooms(x, 300)}</g><rect x="${x - 4}" y="752" width="308" height="42" fill="${beam}"/>`;
+    let panels = '';
+    for (let x = -2400; x < 4000; x += 160) panels += `<rect x="${x + 16}" y="838" width="128" height="128" fill="${deep}" stroke="${edge}" stroke-width="2.5"/>`;
+    /* Cobbles grow toward the viewer. */
+    let setts = '';
+    for (let y = 1064, z = 20, row = 0; y < 2700; y += z, z *= 1.13, row++) for (let x = 800 - z * 2.1 * Math.ceil(1500 / (z * 2.1)) + (row % 2 ? z * 1.05 : 0); x < 2300; x += z * 2.1) setts += rr(f1(x + z * .07), f1(y + z * .07), f1(z * 1.96), f1(z * .86), f1(z * .34));
+    const upper = [245, 985].map(x => glass(x, -430, 370, 300, 5, 4)).join('');
+    return `<rect ${big} fill="${plaster}"/><path d="${timber}" stroke="${beam}" stroke-width="34"/><path d="M-2400 -560H4000M-2400 -1120H4000M-2400 8H4000" stroke="${beam}" stroke-width="44"/>${upper}
+      <rect x="-2400" y="28" width="6400" height="984" fill="${green}"/><path d="M-2400 30H4000M-2400 300H4000M-2400 812H4000" stroke="${edge}" stroke-width="3"/>${bays}${panels}
+      <rect x="-2400" y="1000" width="6400" height="60" fill="${night ? '#34353b' : '#c4c1b8'}"/><rect x="-2400" y="1056" width="6400" height="1800" fill="${night ? '#141519' : '#86847d'}"/><path d="${setts}" fill="${stone}"/>
+      ${night ? `<rect ${big} fill="#060a12" opacity=".24"/><ellipse cx="800" cy="520" rx="1150" ry="700" fill="url(#${p}spill)" opacity=".7"/>` : ''}`;
   }
   if (kind === 'alley') {
     /* A club door with an awning stands under the sign. Only tall screens reach down to it. */
@@ -1101,7 +1144,39 @@ function scoreboard(p, s, [x, y, w, h]) {
   s.lines.forEach((l, i) => out += `<rect data-row="${l.clock ? 'clock' : i}" x="${x}" y="${f1(top + rowH * i)}" width="${w}" height="${f1(rowH)}" fill="transparent"/>`);
   return out;
 }
+/* Script for a plain line and capitals for a red one, both roughened to look like chalk. */
+const CHALK = `"Yellowtail","Klee","Hiragino Maru Gothic ProN","Yu Gothic UI",sans-serif`;
+function chalkboard(p, s, [x, y, w, h], night) {
+  /* The writing stays inside the chalk border, tails included. */
+  const n = s.lines.length, inset = 26, rowH = (h - inset * 2) / n;
+  let words = '', time = '';
+  s.lines.forEach((l, li) => {
+    const t = l.red ? l.t.toUpperCase() : l.t;
+    if (!t.trim()) return;
+    const fam = l.red ? PLATES : CHALK, font = `400 $px ${fam}`, track = l.red ? .05 : 0, chars = [...t], solo = l.clock && n === 1 && chars.length < 3;
+    /* Digits in the time share one width, so the row holds still. */
+    const digit = l.clock ? Math.max(...[...'0123456789'].map(c => measure(font, c))) : 0, adv = chars.map((c, i) => digit && /\d/.test(c) ? digit : digit ? measure(font, c) : measure(font, chars.slice(0, i + 1).join('')) - measure(font, chars.slice(0, i).join('')));
+    const total = adv.reduce((a, b) => a + b, 0) + track * (chars.length - 1);
+    let size = Math.min(rowH * (l.red ? .92 : .94), h * (solo ? 1.05 : l.red ? .44 : .5));
+    const f = Math.min(1, w * .9 / (total * size)), sx = Math.max(.8, f); size *= f / sx;
+    let cx = -total * size * sx / 2, g = '';
+    chars.forEach((c, i) => { const a = adv[i] * size * sx; g += c.trim() ? `<text transform="translate(${f1(cx + (l.clock ? a / 2 : 0))} 0) scale(${sx.toFixed(3)} 1)"${l.clock ? ' text-anchor="middle"' : ''}>${esc(c)}</text>` : '<path/>'; cx += a + track * size * sx; });
+    const slope = ((rand(li, 31) - .5) * 5 * s.tilt / 10).toFixed(2), lift = l.red ? .35 : .24;
+    const line = `<g transform="translate(${x + w / 2} ${f1(y + inset + rowH * (li + .5) + size * lift)}) rotate(${slope} 0 ${f1(-size * lift)})"><g>${'<path/>'.repeat(chars.length)}</g><g font-family='${fam}' font-size="${f1(size)}" fill="${l.red ? '#ff9c86' : '#f7f4e8'}">${g}</g></g>`;
+    if (l.clock) time += line; else words += line;
+  });
+  const region = `filterUnits="userSpaceOnUse" x="${x}" y="${y}" width="${w}" height="${h}"`, smear = (cx, cy, rx, ry, a) => `<ellipse cx="${x + w * cx}" cy="${y + h * cy}" rx="${w * rx}" ry="${h * ry}" fill="url(#${p}dust)" opacity="${a}" transform="rotate(-9 ${x + w * cx} ${y + h * cy})"/>`;
+  let out = `<defs><filter id="${p}chalk" ${region}><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="3" result="wave"/><feDisplacementMap in="SourceGraphic" in2="wave" scale="5" xChannelSelector="R" yChannelSelector="G" result="rough"/><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="8"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -4 0 0 0 3.05" result="grain"/><feComposite in="rough" in2="grain" operator="in"/></filter>
+    <radialGradient id="${p}dust"><stop offset="0" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+    <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${night ? '#1e2423' : '#29302e'}"/>${smear(.28, .35, .34, .3, 1)}${smear(.72, .68, .36, .26, .8)}${smear(.55, .2, .3, .12, .6)}`;
+  const m = 14, c = 30, x1 = x + m, y1 = y + m, x2 = x + w - m, y2 = y + h - m;
+  out += `<path d="M${x1 + c} ${y1}H${x2 - c}Q${x2 - c} ${y1 + c} ${x2} ${y1 + c}V${y2 - c}Q${x2 - c} ${y2 - c} ${x2 - c} ${y2}H${x1 + c}Q${x1 + c} ${y2 - c} ${x1} ${y2 - c}V${y1 + c}Q${x1 + c} ${y1 + c} ${x1 + c} ${y1}Z" fill="none" stroke="#f7f4e8" stroke-width="3" opacity=".62" filter="url(#${p}chalk)"/>`;
+  out += `<g data-face filter="url(#${p}chalk)">${words}</g>${time && `<g data-clock filter="url(#${p}chalk)">${time}</g>`}<path d="M${x} ${y + h}V${y}H${x + w}" fill="none" stroke="#000" stroke-opacity=".45" stroke-width="6"/>`;
+  s.lines.forEach((l, i) => out += `<rect data-row="${l.clock ? 'clock' : i}" x="${x}" y="${f1(y + inset + rowH * i)}" width="${w}" height="${f1(rowH)}" fill="transparent"/>`);
+  return out;
+}
 function board(p, s, [x, y, w, h], night) {
+  if (boardOf(s) === 'chalk') return chalkboard(p, s, [x, y, w, h], night);
   if (boardOf(s) === 'flights') return flights(p, s, [x, y, w, h], night);
   if (boardOf(s) === 'score') return scoreboard(p, s, [x, y, w, h]);
   const n = s.lines.length, rowH = h / n;
@@ -1837,7 +1912,7 @@ function syncControls() {
   for (const k of ['board', 'pattern', 'color']) $(k).querySelectorAll('input').forEach(el => el.disabled = k === 'board' ? own : air);
   /* Keep the chosen frame in view when the row scrolls. */
   const row = $('frames'), pick = row.querySelector(':checked').parentNode;
-  if (pick.offsetLeft < row.scrollLeft || pick.offsetLeft + pick.offsetWidth > row.scrollLeft + row.clientWidth) row.scrollLeft = pick.offsetLeft - 20;
+  if (pick.offsetLeft < row.scrollLeft || pick.offsetLeft + pick.offsetWidth + 16 > row.scrollLeft + row.clientWidth) row.scrollLeft = pick.offsetLeft - 20;
 }
 
 /* ---------- Start ---------- */
