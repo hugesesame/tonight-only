@@ -42,6 +42,8 @@ Click **Add Message** to give a sign up to three messages, such as "Big News" an
 
 Turn on **Count Down On The Board** and set **Ends At**. The time left appears under your lines, and the last ten seconds fill the board. At zero the sign changes to the words in **Then Show**, such as "Happy New Year".
 
+With **Fireworks At Zero** on, fireworks go up behind the sign for about 25 seconds. Click **Preview Fireworks** to see them now. They do not play on devices set to reduce motion.
+
 It works in links too. Everyone reaches zero at the same moment, even in another time zone, as long as their device's clock is right.
 
 ## Christmas Sample

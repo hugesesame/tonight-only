@@ -38,6 +38,7 @@
   --void:#c9d3d6;
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html,body{height:100%;margin:0}
 body{background:var(--panel);color:var(--ink);font:500 15px/1.35 "Barlow Semi Condensed",sans-serif;overflow:hidden;
   display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr) 348px;color-scheme:dark}
@@ -47,8 +48,8 @@ button{cursor:pointer}
 :focus-visible{outline:2px solid var(--red);outline-offset:2px}
 
 #stage{position:relative;overflow:hidden;background:var(--void);min-width:0;min-height:0;user-select:none;-webkit-user-select:none}
-#stage>svg,#stage>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-#stage>svg{overflow:visible}
+#stage>svg,#stage>canvas,#back,#back svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+#stage>svg,#back svg{overflow:visible}
 #stage>canvas{pointer-events:none}
 #stage [data-row]{cursor:text}
 #hint{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);margin:0;padding:8px 16px;background:#141213;color:#f3ecdc;
@@ -158,7 +159,7 @@ footer .btns{display:grid;grid-template-columns:1fr auto;gap:8px}
 #help .body[lang=ja]{font-size:15px;line-height:1.65}
 #countset .txt+.lab{margin-top:11px}
 #counthint{margin:8px 0 0;color:var(--soft);font-size:14px}
-.files .link[hidden]{display:none}
+.files .check+.link{margin:0}
 .files{display:flex;justify-content:space-between}
 #loadask{width:min(440px,calc(100vw - 48px));padding:22px 24px 20px;border:1px solid var(--rule);border-radius:2px;background:var(--panel);color:var(--ink);font-size:16px;line-height:1.45}
 #loadask::backdrop{background:rgba(8,6,8,.62)}
@@ -179,7 +180,7 @@ html:has(#stage.full){overflow:hidden}
 /* A phone held upright shows the sign on its side, so it fills the screen. */
 @media (pointer:coarse) and (orientation:portrait){
   #stage.full,#stage:fullscreen{container-type:size}
-  :is(#stage.full,#stage:fullscreen)>:is(svg,canvas){inset:auto;left:50%;top:50%;width:100cqh;height:100cqw;transform:translate(-50%,-50%) rotate(90deg)}
+  :is(#stage.full,#stage:fullscreen)>:is(svg,canvas,#back){inset:auto;left:50%;top:50%;width:100cqh;height:100cqw;transform:translate(-50%,-50%) rotate(90deg)}
   :is(#stage.full,#stage:fullscreen) #exit{left:11%;top:50%;bottom:auto;transform:translate(-50%,-50%) rotate(90deg)}
 }
 
@@ -251,7 +252,7 @@ html:has(#stage.full){overflow:hidden}
 </style>
 </head>
 <body>
-<main id="stage" aria-label="Marquee Preview"></main>
+<main id="stage" aria-label="Marquee Preview"><div id="back"></div></main>
 <fieldset id="frames"><legend class="sr">Frame</legend></fieldset>
 <aside id="panel" aria-label="Design Controls">
   <header><h1>Tonight <b>Only</b></h1><button class="link" id="helpopen" aria-haspopup="dialog">Help</button><div id="mode" class="seg c2" role="radiogroup" aria-label="Mode"></div></header>
@@ -275,6 +276,7 @@ html:has(#stage.full){overflow:hidden}
         <label class="lab" for="countat">Ends At</label><input class="txt" type="datetime-local" id="countat" max="2096-12-31T23:59" aria-describedby="counthint">
         <label class="lab" for="countdone">Then Show</label><input class="txt" id="countdone" maxlength="40" autocomplete="off" spellcheck="false" placeholder="The Lines Above">
         <p id="counthint"></p>
+        <div class="files"><label class="check"><input type="checkbox" id="fire">Fireworks At Zero</label><button class="link" id="firetest">Preview Fireworks</button></div>
       </div>
     </section>
     <section><h2>Lights</h2>
@@ -336,6 +338,7 @@ html:has(#stage.full){overflow:hidden}
     <dl>
       <div><dt>Start One</dt><dd>Turn on <b>Count Down On The Board</b> and set <b>Ends At</b>. The time left appears under your lines.</dd></div>
       <div><dt>At The End</dt><dd>The last ten seconds fill the board. Then it shows the words in <b>Then Show</b>. Leave that empty to go back to your lines.</dd></div>
+      <div><dt>Fireworks</dt><dd>With <b>Fireworks At Zero</b> on, they go up behind the sign for about 25 seconds. Click <b>Preview Fireworks</b> to see them now. They do not play if your device is set to reduce motion.</dd></div>
       <div><dt>In A Link</dt><dd>Everyone reaches zero at the same moment, even in another time zone. The time comes from each device's own clock.</dd></div>
     </dl>
     <h3>Show It On A Second Display</h3>
@@ -395,6 +398,7 @@ html:has(#stage.full){overflow:hidden}
     <dl>
       <div><dt>始める</dt><dd><b>Count Down On The Board</b> をオンにして、<b>Ends At</b> に終わる日時を入れます。残り時間が文言の下に出ます。</dd></div>
       <div><dt>終わる時</dt><dd>最後の 10 秒は、数字だけが文字板いっぱいに出ます。0 になると <b>Then Show</b> の言葉に変わります。空欄なら、元の文言に戻ります。</dd></div>
+      <div><dt>花火</dt><dd><b>Fireworks At Zero</b> がオンなら、0 になった瞬間から約 25 秒、看板の後ろに花火が上がります。<b>Preview Fireworks</b> で今すぐ試せます。「視差効果を減らす」を設定した端末では上がりません。</dd></div>
       <div><dt>リンクで送る</dt><dd>時差のある場所でも、全員が同じ瞬間に 0 になります。時刻は、それぞれの端末の時計に従います。</dd></div>
     </dl>
     <h3>2 台目のディスプレイに映す</h3>
@@ -444,7 +448,7 @@ const defaults = () => ({
   lines:[{t:'Tonight Only',red:true},{t:'The Midnight Matinee',red:false},{t:'Doors Open At 7',red:false}],
   tilt:4, pattern:'chase', speed:5, bright:8, color:'warm', mode:'night', backdrop:'street',
   bulbs:{palace:true, deco:true, stream:true, drivein:true, arthouse:false},
-  count:{on:false, at:null, done:'Happy New Year'},
+  count:{on:false, at:null, done:'Happy New Year', fire:true},
   more:[], hold:5, loop:true
 });
 /* lines is the first message. more holds the second and third. */
@@ -472,6 +476,7 @@ function clean(o) {
   const c = o.count;
   if (Number.isFinite(c?.at)) { s.count.at = Math.min(4e12, Math.max(0, c.at)); s.count.on = c.on === true; }
   if (typeof c?.done === 'string') s.count.done = c.done.slice(0, 40);
+  if (typeof c?.fire === 'boolean') s.count.fire = c.fire;
   return s;
 }
 function load() { try { return clean(JSON.parse(localStorage.getItem(KEY))); } catch { return defaults(); } }
@@ -481,7 +486,7 @@ function makeLink(s) {
   const pack = lines => lines.map(l => [l.t, +l.red]);
   const data = [1, s.name, s.frame, s.board, pack(s.lines), s.tilt, s.pattern, s.speed, s.bright, s.color, s.mode, s.backdrop,
     Object.keys(FRAMES).map(k => +s.bulbs[k]).join('')];
-  if (s.count.on || s.more.length) data.push(s.count.on ? [Math.round(s.count.at / 1000), s.count.done] : 0);
+  if (s.count.on || s.more.length) data.push(s.count.on ? [Math.round(s.count.at / 1000), s.count.done, +s.count.fire] : 0);
   if (s.more.length) data.push([s.hold, +s.loop, ...s.more.map(pack)]);
   const code = btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(data)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
   return (location.protocol === 'file:' ? HOME : location.origin + location.pathname) + '#d=' + code;
@@ -496,7 +501,7 @@ function readLink() {
     const unpack = a => a.map(l => ({t:l[0], red:l[1]})), [hold, loop, ...more] = Array.isArray(extra) ? extra : [];
     return clean({name, frame, board, lines:unpack(lines), more:more.map(unpack), hold, loop:loop !== 0, tilt, pattern, speed, bright, color, mode, backdrop,
       bulbs:Object.fromEntries(Object.keys(FRAMES).map((k, i) => [k, String(on)[i] === '1'])),
-      count:Array.isArray(count) ? {on:true, at:count[0] * 1000, done:count[1]} : null});
+      count:Array.isArray(count) ? {on:true, at:count[0] * 1000, done:count[1], fire:count[2] === 1} : null});
   } catch { return null; }
 }
 const shared = linked ? readLink() : null;
@@ -842,12 +847,15 @@ function sign(p, s, thumb) {
   const dots = thumb ? bulbs.map(b => `<circle cx="${f1(b.x)}" cy="${f1(b.y)}" r="${b.r + 2}" fill="${s.pattern === 'off' ? '#b9ad97' : night ? c[b.i % c.length] : '#fff3d2'}"/>`).join('') : '';
   const view = thumb ? '60 0 1480 880' : '0 0 1600 900';
   const label = [s.name, ...s.lines.map(l => l.say || l.t)].filter(Boolean).join('. ');
-  return {bulbs, board:f.board, svg:`<svg viewBox="${view}" preserveAspectRatio="xMidYMid ${thumb ? 'slice' : 'meet'}" ${thumb ? 'aria-hidden="true"' : `role="img" aria-label="${esc(label)}"`}>${defs(p, night)}${wall(p, s, f.wall, night)}
+  const back = wall(p, s, f.wall, night);
+  return {bulbs, board:f.board, back:`<svg viewBox="${view}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${back}</svg>`, svg:`<svg viewBox="${view}" preserveAspectRatio="xMidYMid ${thumb ? 'slice' : 'meet'}" ${thumb ? 'aria-hidden="true"' : `role="img" aria-label="${esc(label)}"`}>${defs(p, night)}${thumb ? back : ''}
     <g ${night ? 'style="filter:brightness(.74)"' : ''}>${f.body}${show && f.rail || ''}</g>${board(p, s, f.board, night)}${f.lit}${dots}</svg>`};
 }
 
 /* ---------- Bulbs ---------- */
+/* From back to front: the wall, the sky for fireworks, the sign, the bulbs. */
 const stage = $('stage'), canvas = document.createElement('canvas'), ctx = canvas.getContext('2d');
+const sky = document.createElement('canvas'), air = sky.getContext('2d');
 let bulbs = [], opening = [0,0,0,0], levels = [], sprites = null, spriteKey = '', dirty = true, last = 0;
 function disc(size, stops) {
   const c = document.createElement('canvas'); c.width = c.height = size;
@@ -909,6 +917,7 @@ function paint(now) {
   requestAnimationFrame(paint);
   tick();
   turn(now);
+  fireworks();
   const dt = Math.min(.1, (now - last) / 1000); last = now;
   const t = Date.now() / 1000, ease = 1 - Math.exp(-dt / .055);
   let lt = 0;
@@ -941,17 +950,77 @@ function paint(now) {
 }
 function fit() {
   const r = {width:canvas.clientWidth, height:canvas.clientHeight}, d = Math.min(devicePixelRatio || 1, 2);
-  canvas.width = Math.max(1, Math.round(r.width * d)); canvas.height = Math.max(1, Math.round(r.height * d)); dirty = true;
+  canvas.width = Math.max(1, Math.round(r.width * d)); canvas.height = Math.max(1, Math.round(r.height * d)); sky.width = canvas.width; sky.height = canvas.height; dirty = true;
 }
 
+/* ---------- Fireworks ---------- */
+/* Everything follows from the seconds since zero, so every screen shows the same burst at the same moment,
+   and someone who opens the link a little late joins the show part way. About two bursts a second at most, and no full screen flash. */
+const SHOW = 26, SPARKS = ['#ffc864', '#ff5a48', '#5fe09a', '#6cb4ff', '#ffeccb'];
+const SHELLS = [0, 0, .9, 1.6];
+for (let t = 2.6; t < 17; t += .75 + rand(t, 3) * .75) SHELLS.push(t);
+for (let t = 18; t < 22; t += .5) SHELLS.push(t);
+let fireTest = null, skyLit = false;
+function fireworks() {
+  const real = S.count.on && S.count.fire ? (Date.now() - S.count.at) / 1000 : -Infinity;
+  const t = fireTest === null ? real : (Date.now() - fireTest) / 1000 - 3;
+  if (fireTest !== null && t > SHOW) stopFireTest();
+  const W = sky.width, H = sky.height;
+  if (!(t > -3 && t < SHOW) || calm.matches) { if (skyLit) { air.setTransform(1, 0, 0, 1, 0, 0); air.clearRect(0, 0, W, H); skyLit = false; } return; }
+  skyLit = true;
+  const k = Math.min(W / 1600, H / 900), vw = W / k, vh = H / k, x0 = 800 - vw / 2, y0 = 450 - vh / 2;
+  air.setTransform(1, 0, 0, 1, 0, 0); air.globalCompositeOperation = 'source-over'; air.globalAlpha = 1; air.clearRect(0, 0, W, H);
+  air.fillStyle = `rgba(7,8,20,${.86 * ramp(t, -3, 0) * (1 - ramp(t, SHOW - 3, SHOW))})`; air.fillRect(0, 0, W, H);
+  air.setTransform(k, 0, 0, k, W / 2 - 800 * k, H / 2 - 450 * k);
+  air.globalCompositeOperation = 'lighter'; air.lineCap = 'round';
+  /* A tall screen has open sky above the sign. A wide one has it at the sides. */
+  const tall = 60 - y0 > 260, size = Math.max(vw, vh) * .2;
+  SHELLS.forEach((at, i) => {
+    const age = t - at, willow = i % 4 === 2, life = willow ? 3.4 : 2.4;
+    if (age < -.9 || age > life) return;
+    const a = rand(i, 1), side = i % 2 ? 1 : 0;
+    const x = tall ? x0 + vw * (side * .46 + .1 + a * .34) : x0 + vw * (side ? .99 - a * .2 : .01 + a * .2);
+    const y = tall ? y0 + (60 - y0) * (.22 + rand(i, 2) * .62) : y0 + vh * (.1 + rand(i, 2) * .34);
+    const color = willow ? SPARKS[0] : SPARKS[Math.floor(rand(i, 4) * SPARKS.length)];
+    if (age < 0) {
+      const p = 1 + age / .9, rise = q => y + (y0 + vh - y) * Math.pow(1 - q, 2);
+      air.globalAlpha = .7; air.strokeStyle = SPARKS[4]; air.lineWidth = 3;
+      air.beginPath(); air.moveTo(x, rise(Math.max(0, p - .09))); air.lineTo(x, rise(p)); air.stroke();
+      return;
+    }
+    const n = willow ? 90 : 130, R = size * (.8 + rand(i, 5) * .45), fade = Math.pow(1 - age / life, .8);
+    const glow = air.createRadialGradient(x, y, 0, x, y, R * 1.3);
+    glow.addColorStop(0, rgba(color, .26 * fade)); glow.addColorStop(1, rgba(color, 0));
+    air.globalAlpha = 1; air.fillStyle = glow; air.fillRect(x - R * 1.3, y - R * 1.3, R * 2.6, R * 2.6);
+    /* Sparks on the surface of a ball, seen from the front. */
+    const spot = (j, q) => {
+      const z = 1 - 2 * (j + .5) / n, turn = j * 2.39996 + i, r = Math.sqrt(1 - z * z) * (.92 + rand(j, i) * .16);
+      const far = R * (1 - Math.exp(-(willow ? 1.7 : 2.8) * q)), drop = size * (willow ? .13 : .07) * q * q;
+      return [x + Math.cos(turn) * r * far, y + Math.sin(turn) * r * far + drop];
+    };
+    const tail = Math.min(age, willow ? .42 : .13);
+    for (const [width, tone, alpha] of [[6, color, fade * .9], [2.4, '#fff8ea', fade * fade]]) {
+      air.globalAlpha = alpha; air.strokeStyle = tone; air.lineWidth = width * size / 320;
+      air.beginPath();
+      for (let j = 0; j < n; j++) {
+        const [ax, ay] = spot(j, age - tail), [bx, by] = spot(j, age);
+        air.moveTo(ax, ay); air.lineTo(bx, by);
+      }
+      air.stroke();
+    }
+  });
+}
+function stopFireTest() { fireTest = null; if (!isOutput) $('firetest').textContent = 'Preview Fireworks'; }
+
 /* ---------- Render ---------- */
-let thumbTimer;
+let thumbTimer, backdrop = '';
 function render() {
   document.documentElement.dataset.mode = S.mode;
   const v = current(S), r = sign('m', v), box = document.createElement('div');
   box.innerHTML = r.svg;
   stage.querySelector(':scope>svg')?.remove();
-  stage.prepend(box.firstElementChild);
+  if (backdrop !== r.back) $('back').innerHTML = backdrop = r.back;
+  sky.after(box.firstElementChild);
   if (r.bulbs.length !== bulbs.length) levels = [];
   bulbs = r.bulbs; opening = r.board; dirty = true;
   face = {t:v.lines.at(-1).t, rows:v.lines.length}; dressed = '';
@@ -1106,6 +1175,12 @@ function controls() {
   /* The field is empty while a date is half typed. Keep the last full one. */
   $('countat').addEventListener('input', e => { const at = +new Date(e.target.value); if (e.target.value && at > 0) { S.count = clean({count:{...S.count, at}}).count; commit(); } });
   $('countat').addEventListener('blur', syncControls);
+  $('fire').addEventListener('change', e => { S.count.fire = e.target.checked; commit(); });
+  $('firetest').onclick = () => {
+    if (fireTest !== null) return stopFireTest();
+    if (calm.matches) return note('Fireworks are off because your device is set to reduce motion.');
+    fireTest = Date.now(); $('firetest').textContent = 'Stop Fireworks';
+  };
   $('countdone').addEventListener('input', e => { S.count.done = e.target.value; commit(); });
 
   const list = $('lines'), lines = () => pages(S)[edit];
@@ -1275,7 +1350,7 @@ function syncControls() {
   for (const k in OPTIONS) { const el = document.querySelector(`input[name="${k}"][value="${S[k]}"]`); if (el) el.checked = true; }
   for (const k in RANGES) $(k).value = S[k];
   if ($('name').value !== S.name) $('name').value = S.name;
-  $('counton').checked = S.count.on; $('countset').hidden = !S.count.on;
+  $('counton').checked = S.count.on; $('fire').checked = S.count.fire; $('countset').hidden = !S.count.on;
   if (S.count.at !== null) $('countat').value = new Date(S.count.at - new Date(S.count.at).getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
   if ($('countdone').value !== S.count.done) $('countdone').value = S.count.done;
   $('loop').checked = S.loop;
@@ -1286,7 +1361,7 @@ function syncControls() {
 }
 
 /* ---------- Start ---------- */
-stage.append(canvas);
+$('back').after(sky); stage.append(canvas);
 stage.insertAdjacentHTML('beforeend', '<button id="exit">Exit Full Screen</button>');
 $('exit').onclick = toggleFull;
 if (isOutput) {
