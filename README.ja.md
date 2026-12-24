@@ -10,7 +10,7 @@
 
 ## 機能
 
-- **外枠 7 種**：Movie Palace、Art Deco、Streamline、Drive-In、Art House、Airport、Ballpark。劇場名は、それぞれの時代に合う書体で装飾部分に入ります。
+- **外枠 8 種**：Movie Palace、Art Deco、Streamline、Drive-In、Art House、Airport、Ballpark、Jazz Club。劇場名は、それぞれの時代に合う書体で装飾部分に入ります。
 - **Reader Board 3 種**：Changeable（差し替え文字）、Black Felt、LED Dot。最大 6 行で、行ごとに赤文字にできます。
 - **電飾 6 種**：Off、Steady、Chase、Alternate、Twinkle、Wave。速さ、明るさ、電球の色を調整でき、電球は枠ごとに非表示にもできます。
 - **Night / Day モード**：操作画面だけでなく、看板と背景も昼夜で変わります。
@@ -71,6 +71,12 @@
 **Ballpark** は、札を手で差し込む昔のスコアボードです。前後に空白を入れた `/` の後に数字を書きます（例：`Emma Turns / 30`）。試合の得点表は、チーム名、各回の点、R・H・E（得点、安打、失策）の順に書きます（例：`Home / 1 0 4 / 5 8 0`）。`/` のない行は、1 文字ずつ札で出ます。行の横の **A** をクリックすると、赤い札になります。
 
 文字板の種類は使いません。電飾と文字の傾きは使えます。**Load Ballpark Sample** をクリックすると見本が出ます。同じデザインのファイルもあります（[ballpark.json](samples/ballpark.json)）。
+
+## Jazz Club（ジャズクラブ）
+
+![レンガ壁に付いた Jazz Club のネオン](screenshots/jazz.png)
+
+**Jazz Club** では、劇場名が縦のネオン看板に入ります。10 文字までは 1 文字ずつ積み、それより長い名前は横に倒して縦に流します。文字板の種類と電飾は、すべて使えます。
 
 ## クリスマスの見本
 

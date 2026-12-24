@@ -10,7 +10,7 @@ Design a theater marquee sign in your browser. Light it up full screen on a phon
 
 ## Features
 
-- **Seven frames:** Movie Palace, Art Deco, Streamline, Drive-In, Art House, Airport, and Ballpark. Your theater name is set into each one in a matching typeface.
+- **Eight frames:** Movie Palace, Art Deco, Streamline, Drive-In, Art House, Airport, Ballpark, and Jazz Club. Your theater name is set into each one in a matching typeface.
 - **Three reader boards:** Changeable letters, Black Felt, and LED Dot. Up to six lines, each in the standard color or red.
 - **Six light patterns:** Off, Steady, Chase, Alternate, Twinkle, and Wave, with speed, brightness, and bulb color. Bulbs can be hidden on any frame.
 - **Night and Day modes** that change the sign and its surroundings as well as the controls.
@@ -71,6 +71,12 @@ Reader board styles, letter tilt, and lights are not used here. Your choices ret
 The **Ballpark** frame is a hand-operated scoreboard. Type `/` with a space on each side, then a number: `Emma Turns / 30`. For a full game, type the team, the innings, then runs, hits, and errors: `Home / 1 0 4 / 5 8 0`. A line without `/` is hung letter by letter. Click **A** beside a line for red plates.
 
 Reader board styles are not used here. Lights and letter tilt are. For a ready-made board, click **Load Ballpark Sample** or load [ballpark.json](samples/ballpark.json).
+
+## Jazz Club
+
+![Jazz Club neon signs on a brick wall](screenshots/jazz.png)
+
+The **Jazz Club** frame puts your theater name on a vertical neon sign. Up to ten characters stack letter by letter, and a longer name runs down the sign on its side. All reader board styles and lights work here.
 
 ## Christmas Sample
 

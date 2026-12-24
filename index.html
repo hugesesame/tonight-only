@@ -373,6 +373,10 @@ html:has(#stage.full){overflow:hidden}
       <div><dt>Messages</dt><dd>A line without <b>/</b> is hung letter by letter. Click <b>A</b> beside a line for red plates.</dd></div>
       <div><dt>Settings</dt><dd>Reader board styles are not used here. Lights and letter tilt are.</dd></div>
     </dl>
+    <h3>Jazz Club</h3>
+    <dl>
+      <div><dt>Name</dt><dd>Up to ten characters stack down the neon sign. A longer name runs down it on its side.</dd></div>
+    </dl>
     <h3>Changing Messages</h3>
     <dl>
       <div><dt>Add A Message</dt><dd>Click <b>Add Message</b>. A sign holds up to three. Pick <b>Message 1</b>, <b>2</b>, or <b>3</b> to edit it.</dd></div>
@@ -456,6 +460,10 @@ html:has(#stage.full){overflow:hidden}
       <div><dt>普通の文</dt><dd><b>/</b> のない行は、1 文字ずつ札で出ます。行の横の <b>A</b> をクリックすると、赤い札になります。</dd></div>
       <div><dt>使える設定</dt><dd>文字板の種類は選べません。電飾と文字の傾きは使えます。</dd></div>
     </dl>
+    <h3>Jazz Club（ジャズクラブ）</h3>
+    <dl>
+      <div><dt>店名</dt><dd>10 文字までは、縦のネオン看板に 1 文字ずつ積んで出します。それより長い名前は、横に倒して縦に流します。</dd></div>
+    </dl>
     <h3>文言の入れ替え</h3>
     <dl>
       <div><dt>文言を足す</dt><dd><b>Add Message</b> をクリックします。最大 3 枚です。<b>Message 1</b>〜<b>3</b> で、編集する文言を選びます。</dd></div>
@@ -510,7 +518,7 @@ if (isOutput) { document.documentElement.classList.add('output'); document.title
 const $ = id => document.getElementById(id);
 
 /* ---------- State ---------- */
-const FRAMES = {palace:'Movie Palace', deco:'Art Deco', stream:'Streamline', drivein:'Drive-In', arthouse:'Art House', airport:'Airport', ballpark:'Ballpark'};
+const FRAMES = {palace:'Movie Palace', deco:'Art Deco', stream:'Streamline', drivein:'Drive-In', arthouse:'Art House', airport:'Airport', ballpark:'Ballpark', jazz:'Jazz Club'};
 const OPTIONS = {
   frame: FRAMES,
   board: {letter:'Changeable', felt:'Black Felt', led:'LED Dot'},
@@ -527,7 +535,7 @@ const defaults = () => ({
   name:'Starlight', frame:'palace', board:'letter',
   lines:[{t:'Tonight Only',red:true},{t:'The Midnight Matinee',red:false},{t:'Doors Open At 7',red:false}],
   tilt:4, pattern:'chase', speed:5, bright:8, color:'warm', mode:'night', backdrop:'street', weather:'clear',
-  bulbs:{palace:true, deco:true, stream:true, drivein:true, arthouse:false, airport:false, ballpark:true},
+  bulbs:{palace:true, deco:true, stream:true, drivein:true, arthouse:false, airport:false, ballpark:true, jazz:true},
   count:{on:false, at:null, done:'Happy New Year', fire:true},
   more:[], hold:5, loop:true
 });
@@ -831,6 +839,35 @@ const BUILD = {
     const tail = s.name.trim() ? `<path d="M560 222Q800 196 1064 206Q1010 214 1030 226Q800 212 560 222Z" fill="#b8322a"/>` : '';
     return {body, lit:tail + nm + lamps, board:[150,290,1300,414], wall:'outfield',
       bulbs:[along('M351 236V126Q351 112 366 110Q582 71 800 71Q1018 71 1234 110Q1249 112 1249 126V236', 33, 8), along('M136 264H1464', 34, 7.5)]};
+  },
+
+  jazz(p, s, night) {
+    const ROSE = '#ff4f78', BLUE = '#5a8dff', GOLD = '#ffb340', cx = 262, top = 178, room = 632;
+    const body = `<path d="M344 150H404M344 740H470" stroke="#14151a" stroke-width="16"/><path d="M344 146H400M344 736H470" stroke="#5a606c" stroke-width="2.5"/><rect x="398" y="118" width="13" height="64" rx="2" fill="#22242b" stroke="#5a606c" stroke-width="2"/>
+      <g filter="url(#${p}sh)"><path d="M168 846V128A94 94 0 0 1 356 128V846Z" fill="#1b2140" stroke="#0c0f1f" stroke-width="8"/></g>
+      <path d="M356 128V846" stroke="#5b638c" stroke-width="3"/>
+      <g filter="url(#${p}sh)"><rect x="440" y="404" width="1040" height="376" rx="6" fill="#17181d"/></g>
+      <path d="M444 406H1476" stroke="#6a6e78" stroke-width="2.5"/><rect x="486" y="450" width="948" height="284" fill="none" stroke="url(#${p}gold)" stroke-width="9"/>`;
+    /* Short names stack letter by letter. Long ones run down the sign on their side. */
+    const halo = [22, 8].map(v => `<filter id="${p}halo${v}" filterUnits="userSpaceOnUse" x="80" y="60" width="364" height="860"><feGaussianBlur stdDeviation="${v}"/></filter>`).join('');
+    const tube = night ? [`fill="${ROSE}" stroke="${ROSE}" stroke-width="10" stroke-linejoin="round"`, `fill="#fff0f2" stroke="${ROSE}" stroke-width="7" stroke-linejoin="round" paint-order="stroke"`]
+      : [`fill="#0007" transform="translate(4 5)"`, `fill="#fdeef0" stroke="#d9637c" stroke-width="6" stroke-linejoin="round" paint-order="stroke"`];
+    const name = layer => {
+      if (chars.length > 10) return `<g transform="translate(${cx} ${top + room / 2}) rotate(90)">${lettering(chars.join(''), font, 0, 0, room, 118, [layer], {track:.04})}</g>`;
+      const slots = chars.map(c => c.trim() ? 1 : .45), sum = slots.reduce((a, b) => a + b, 0), slot = Math.min(150, room / sum);
+      let y = top + (room - slot * sum) / 2;
+      return chars.map((c, i) => { const mid = y + slot * slots[i] / 2; y += slot * slots[i]; return lettering(c, font, cx, mid - (c === 'J' ? slot * .07 : 0), 128, slot * .97, [layer]); }).join('');
+    };
+    const chars = [...s.name.trim().toUpperCase()], font = '600 $px "Jost"';
+    /* The glow blurs the whole name at once, so no letter shows the edge of its own blur. */
+    const nm = !chars.length ? '' : night ? `<defs>${halo}</defs><g opacity=".75" filter="url(#${p}halo22)">${name(tube[0])}</g><g opacity=".85" filter="url(#${p}halo8)">${name(tube[0])}</g>${name(tube[1])}` : tube.map(name).join('');
+    const moon = 'M274 72A42 42 0 1 0 300 134A34 34 0 1 1 274 72Z';
+    const horn = 'M8 54V86M8 70H430C506 70 566 50 616 10M430 96C506 96 566 116 616 156M616 10Q640 83 616 156M168 96H430M168 96C112 96 112 176 168 176H424C480 176 480 96 430 96';
+    const valves = 'M246 44V200M296 44V200M346 44V200M232 40H260M282 40H310M332 40H360M236 204H256M286 204H306M336 204H356';
+    const note = (x, y, z) => `M${x} ${y}V${y - 74 * z}L${x + 48 * z} ${y - 88 * z}V${y - 14 * z}M${x} ${y}A${13 * z} ${10 * z} 0 1 1 ${x - 26 * z} ${y}A${13 * z} ${10 * z} 0 1 1 ${x} ${y}M${x + 48 * z} ${y - 14 * z}A${13 * z} ${10 * z} 0 1 1 ${x + 22 * z} ${y - 14 * z}A${13 * z} ${10 * z} 0 1 1 ${x + 48 * z} ${y - 14 * z}`;
+    const lit = neon(p, 'M184 832V130A78 78 0 0 1 340 130V832Z', BLUE, 6, night) + neon(p, moon, GOLD, 5, night) + nm
+      + `<g transform="translate(494 122) rotate(-5) scale(1.16)">${neon(p, horn, GOLD, 7, night)}${neon(p, valves, GOLD, 7, night)}</g>` + neon(p, note(1318, 190, 1) + note(1416, 286, .8), BLUE, 6, night);
+    return {body, lit, board:[492,456,936,272], wall:'alley', bulbs:[along('M470 427H1450', 35, 8), along('M470 757H1450', 35, 8)]};
   }
 };
 
@@ -849,6 +886,21 @@ function wall(p, s, kind, night) {
     const stars = night ? Array.from({length:150}, (_, i) => `<circle cx="${f1(rand(i, 1) * 4200 - 1300)}" cy="${f1(rand(i, 2) * 1300 - 750)}" r="${f1(.7 + rand(i, 3) * 1.5)}" opacity="${f1(.3 + rand(i, 4) * .6)}"/>`).join('') : '';
     const mesa = 'M-2400 2800V852H-700L-620 806H-260L-200 846H120L230 822L420 858H900L1010 800H1210L1290 838H1640L1760 790H2100L2180 850H4000V2800Z';
     return `<defs>${g}</defs><rect ${big} fill="url(#${p}sky)"/><g fill="#fff">${stars}</g><path d="${mesa}" fill="${night ? '#150f22' : '#a7866a'}"/>`;
+  }
+  if (kind === 'alley') {
+    /* A club door with an awning stands under the sign. Only tall screens reach down to it. */
+    const tone = night ? ['#3a201d','#33201f','#42241f','#2e1b1b'] : ['#a65a45','#98513f','#b0654e','#8f4c3c'], gap = night ? '#1c1113' : '#cbb09c', W = 96, H = 34;
+    let bricks = '';
+    for (let j = 0; j < 8; j++) for (let i = 0; i < 6; i++) { const x = i * W + (j % 2 ? W / 2 : 0), c = tone[Math.floor(rand(i, j + 20) * 4)]; for (const at of x + W > 6 * W ? [x, x - 6 * W] : [x]) bricks += `<rect x="${at + 2}" y="${j * H + 2}" width="${W - 4}" height="${H - 4}" fill="${c}"/>`; }
+    const glow = (id, c, a) => `<radialGradient id="${p}${id}"><stop offset="0" stop-color="${c}" stop-opacity="${a}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`;
+    const cloth = Array.from({length:10}, (_, i) => `<path d="M${640 + i * 64} 930L${600 + i * 72} 1062a36 26 0 0 0 72 0L${704 + i * 64} 930Z" fill="${i % 2 ? (night ? '#8d8272' : '#efe4cb') : (night ? '#4a1526' : '#8e2440')}"/>`).join('');
+    return `<defs><pattern id="${p}brick" width="${6 * W}" height="${8 * H}" patternUnits="userSpaceOnUse"><rect width="100%" height="100%" fill="${gap}"/>${bricks}</pattern>${glow('rose', '#ff4f78', .42)}${glow('gild', '#ffb340', .34)}${glow('hall', '#ffcf86', .5)}</defs>
+      <rect ${big} fill="url(#${p}brick)"/>${night ? `<rect ${big} fill="#05060f" opacity=".28"/><ellipse cx="262" cy="470" rx="560" ry="760" fill="url(#${p}rose)"/><ellipse cx="900" cy="220" rx="760" ry="420" fill="url(#${p}gild)"/>` : ''}
+      ${night ? `<ellipse cx="960" cy="1260" rx="560" ry="420" fill="url(#${p}hall)"/>` : ''}
+      <rect x="694" y="1010" width="532" height="560" fill="${night ? '#120d10' : '#3a2a26'}"/><rect x="724" y="1040" width="226" height="530" fill="${night ? '#381420' : '#6b2136'}"/><rect x="970" y="1040" width="226" height="530" fill="${night ? '#381420' : '#6b2136'}"/>
+      <circle cx="837" cy="1210" r="62" fill="${night ? '#ffd48e' : '#cfd9d8'}" stroke="#b98a3c" stroke-width="8"/><circle cx="1083" cy="1210" r="62" fill="${night ? '#ffd48e' : '#cfd9d8'}" stroke="#b98a3c" stroke-width="8"/><path d="M932 1330V1430M988 1330V1430" stroke="#c99a48" stroke-width="11" stroke-linecap="round"/>
+      ${cloth}
+      <rect x="-2400" y="1570" width="6400" height="1300" fill="${night ? '#17161c' : '#a9a7a1'}"/><path d="M-2400 1570H4000" stroke="${night ? '#34323c' : '#8b8983'}" stroke-width="8"/>`;
   }
   if (kind === 'outfield') {
     const g = grad(p + 'dusk', night ? [[0,'#0a1226'],[.7,'#1d2f52'],[1,'#4a5573']] : [[0,'#6fb1d8'],[1,'#dcecec']], 'gradientUnits="userSpaceOnUse" x1="0" y1="-300" x2="0" y2="800"')
