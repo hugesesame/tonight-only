@@ -161,6 +161,16 @@ footer .btns{display:grid;grid-template-columns:1fr auto;gap:8px}
 #counthint{margin:8px 0 0;color:var(--soft);font-size:14px}
 .files .check+.link{margin:0}
 .files{display:flex;justify-content:space-between}
+#shot{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:20px 24px;border:1px solid var(--rule);border-radius:2px;background:var(--panel);color:var(--ink);overflow-y:auto}
+#shot::backdrop{background:rgba(8,6,8,.62)}
+#shot header{padding:0 0 12px;border:0}
+#shot h2{font:400 28px/1.1 "Bebas Neue",sans-serif;letter-spacing:.035em;margin:0;padding-top:4px}
+#shotview{display:grid;place-items:center;height:min(300px,46dvh);margin-bottom:14px;background:var(--void)}
+#shotview canvas{display:block;max-width:100%;max-height:min(300px,46dvh)}
+#shot .btns{display:flex;gap:8px;margin-top:14px}
+#shot .btns .main{flex:1}
+#shot .btn:disabled{opacity:.45;cursor:default}
+#shotnote{margin:10px 0 0;min-height:20px;color:var(--soft);font-size:14px}
 #loadask{width:min(440px,calc(100vw - 48px));padding:22px 24px 20px;border:1px solid var(--rule);border-radius:2px;background:var(--panel);color:var(--ink);font-size:16px;line-height:1.45}
 #loadask::backdrop{background:rgba(8,6,8,.62)}
 #loadask h2{font:400 28px/1.1 "Bebas Neue",sans-serif;letter-spacing:.035em;margin:0 0 10px}
@@ -288,7 +298,8 @@ html:has(#stage.full){overflow:hidden}
     </section>
     <section><div class="row"><span>Backdrop</span><div id="backdrop" class="seg c2" role="radiogroup" aria-label="Backdrop"></div></div>
       <div class="files"><button class="link" id="save">Save Design</button><button class="link" id="load">Load Design</button><button class="link" id="reset">Reset Design</button></div>
-      <div class="files"><button class="link" id="share">Copy Link</button><button class="link" id="xmas">Load Christmas Sample</button></div>
+      <div class="files"><button class="link" id="share">Copy Link</button><button class="link" id="shotopen" aria-haspopup="dialog">Save Image</button></div>
+      <div class="files"><button class="link" id="xmas">Load Christmas Sample</button></div>
       <input type="file" id="file" accept=".json,application/json" hidden></section>
   </div>
   <footer><div class="btns"><button class="btn main" id="open">Open Output Window</button><button class="btn" id="full">Full Screen</button></div>
@@ -300,6 +311,13 @@ html:has(#stage.full){overflow:hidden}
   <div id="loadtext"><p>Loading <b id="loadname"></b> will erase the text and settings you have now. This cannot be undone.</p>
   <p id="loadtip">To keep them, cancel and click <b>Save Design</b> first.</p></div>
   <div class="btns"><button class="btn" id="loadno" autofocus>Cancel</button><button class="btn main" id="loadyes">Replace Design</button></div>
+</dialog>
+<dialog id="shot" aria-labelledby="shottitle">
+  <header><h2 id="shottitle">Save Image</h2><button class="btn" id="shotclose">Close</button></header>
+  <div id="shotview"><canvas id="shotcanvas" role="img" aria-label="The image to save"></canvas></div>
+  <div id="shape" class="seg c3" role="radiogroup" aria-label="Image Shape"></div>
+  <div class="btns"><button class="btn main" id="shotsave">Save Image</button><button class="btn" id="shotsend">Copy Image</button></div>
+  <p id="shotnote" role="status"></p>
 </dialog>
 <dialog id="help" aria-labelledby="helptitle">
   <header><h2 id="helptitle">Help</h2><button class="link" id="helplang" lang="ja">日本語</button><button class="btn" id="helpclose" autofocus>Close</button></header>
@@ -353,6 +371,11 @@ html:has(#stage.full){overflow:hidden}
       <div><dt>Copy Link</dt><dd>Copies a link that holds your text and settings. Paste it into a message. On a phone the button is <b>Share Link</b> and lets you pick an app.</dd></div>
       <div><dt>Opening A Link</dt><dd>The sign lights up bulb by bulb. Tap it to skip ahead. Your own saved design is kept unless you choose to replace it.</dd></div>
       <div><dt>Privacy</dt><dd>Anyone who has the link can read the sign. Later edits do not change a link you already sent.</dd></div>
+    </dl>
+    <h3>Save An Image</h3>
+    <dl>
+      <div><dt>Save Image</dt><dd>Makes a PNG picture of the sign for a post or message. Pick <b>Wide</b>, <b>Square</b>, or <b>Tall</b>, then save or copy it. On a phone you can share it to an app.</dd></div>
+      <div><dt>What It Shows</dt><dd>The sign as it is now, with every bulb lit. With more than one message, it shows the one you are editing. A countdown stays at the time you made the image.</dd></div>
     </dl>
     <h3>Saving And Loading</h3>
     <dl>
@@ -413,6 +436,11 @@ html:has(#stage.full){overflow:hidden}
       <div><dt>Copy Link</dt><dd>文言と設定が入ったリンクをコピーします。メッセージに貼って送れます。スマホでは <b>Share Link</b> になり、送るアプリを選べます。</dd></div>
       <div><dt>リンクを開いた時</dt><dd>電球が順に点いて、看板が浮かび上がります。タップすると飛ばせます。自分で保存したデザインは、置き換えを選ばない限り残ります。</dd></div>
       <div><dt>見られる範囲</dt><dd>リンクを持っている人は、誰でも看板の内容を見られます。送った後に編集しても、送ったリンクの内容は変わりません。</dd></div>
+    </dl>
+    <h3>画像で保存する</h3>
+    <dl>
+      <div><dt>Save Image</dt><dd>看板を PNG 画像にします。SNS やメッセージに貼れます。<b>Wide</b>（横長）、<b>Square</b>（正方形）、<b>Tall</b>（縦長）から選び、保存かコピーをします。スマホでは、アプリを選んで共有できます。</dd></div>
+      <div><dt>写る内容</dt><dd>今の看板が、電球がすべて灯った状態で写ります。文言が複数ある時は、編集中の 1 枚です。カウントダウンは、画像を作った時の残り時間のまま止まります。</dd></div>
     </dl>
     <h3>保存と読み込み</h3>
     <dl>
@@ -936,13 +964,16 @@ function paint(now) {
   const W = canvas.width, H = canvas.height, k = Math.min(W / 1600, H / 900), ox = (W - 1600 * k) / 2, oy = (H - 900 * k) / 2;
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H);
   if (!bulbs.length) { if (lighting) shade(lt, k, ox, oy); return; }
+  drawBulbs(ctx, bulbs, levels, k, ox, oy, () => { if (lighting) shade(lt, k, ox, oy); });
+}
+function drawBulbs(ctx, bulbs, levels, k, ox, oy, between) {
   if (!sprites || spriteKey !== S.color) makeSprites();
   ctx.setTransform(k, 0, 0, k, ox, oy);
   const put = (img, b, r) => ctx.drawImage(img, b.x - r, b.y - r, r * 2, r * 2);
   const night = S.mode === 'night', power = S.bright / 10;
   ctx.globalAlpha = 1;
   for (const b of bulbs) put(sprites[b.i % sprites.length].glass, b, b.r * 1.32);
-  if (lighting) shade(lt, k, ox, oy);
+  between?.();
   bulbs.forEach((b, i) => { ctx.globalAlpha = Math.min(1, levels[i] * (.35 + power * .7)); put(sprites[b.i % sprites.length].core, b, b.r * 1.16); });
   ctx.globalCompositeOperation = night ? 'lighter' : 'source-over';
   bulbs.forEach((b, i) => { ctx.globalAlpha = levels[i] * power * (night ? .85 : .45); put(sprites[b.i % sprites.length].glow, b, b.r * (night ? 6.5 : 3)); });
@@ -1028,6 +1059,45 @@ function render() {
 }
 function thumbs() {
   for (const k in FRAMES) $('t-' + k).innerHTML = sign('t' + k, {...current(S, edit), frame:k}, true).svg;
+}
+
+/* ---------- Picture ---------- */
+const SHAPES = {wide:['Wide', 1920, 1080], square:['Square', 1600, 1600], tall:['Tall', 1080, 1920]};
+/* An SVG drawn as an image cannot see the page's fonts, so the ones it uses go inside it. */
+function fontRules(text) {
+  return [...document.styleSheets].flatMap(sheet => [...sheet.cssRules]).filter(rule => rule instanceof CSSFontFaceRule
+    && text.includes(rule.style.getPropertyValue('font-family').replace(/["']/g, ''))).map(rule => rule.cssText).join('');
+}
+/* The sign as it stands now, with every bulb lit. */
+async function drawPicture(shape) {
+  const [, w, h] = SHAPES[shape], r = sign('x', current(S, playing() ? page : edit));
+  /* Square and tall pictures trim the empty sides. The Drive-In arrow needs the full width. */
+  const across = shape === 'wide' || S.frame === 'drivein' ? 1600 : 1440, down = across * h / w;
+  const box = document.createElement('div');
+  box.innerHTML = r.back + r.svg.replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]/g, '');
+  const [back, front] = box.children, style = document.createElementNS('http://www.w3.org/2000/svg', 'style');
+  style.textContent = fontRules(r.svg);
+  back.prepend(style); back.append(...front.childNodes);
+  back.setAttribute('viewBox', `${800 - across / 2} ${450 - down / 2} ${across} ${down}`); back.setAttribute('width', w); back.setAttribute('height', h);
+  const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(back)], {type:'image/svg+xml'}));
+  const out = document.createElement('canvas'), pen = out.getContext('2d'), img = new Image();
+  out.width = w; out.height = h;
+  try {
+    img.src = url; await img.decode();
+    /* Safari can leave out the fonts the first time it draws an image like this. */
+    pen.drawImage(img, 0, 0, w, h);
+    await new Promise(done => setTimeout(done, 150));
+    pen.clearRect(0, 0, w, h); pen.drawImage(img, 0, 0, w, h);
+  } finally { URL.revokeObjectURL(url); }
+  if (r.bulbs.length) {
+    const k = w / across, lamps = document.createElement('canvas');
+    lamps.width = w; lamps.height = h;
+    drawBulbs(lamps.getContext('2d'), r.bulbs, r.bulbs.map(() => S.pattern === 'off' ? 0 : 1), k, w / 2 - 800 * k, h / 2 - 450 * k);
+    pen.drawImage(lamps, 0, 0);
+  }
+  const blob = await new Promise(done => out.toBlob(done, 'image/png'));
+  if (!blob) throw new Error('No image');
+  return {out, blob};
 }
 
 /* ---------- Messages ---------- */
@@ -1307,6 +1377,44 @@ function controls() {
     S = design; edit = 0; before = null; $('reset').textContent = 'Reset Design';
     commit(); syncControls(); syncLines();
     note(`Loaded ${name}.`);
+  };
+
+  /* The picture is ready before anyone clicks, since browsers only allow copying and sharing right after a click. */
+  const shot = $('shot'), touch = matchMedia('(pointer:coarse)').matches;
+  let shape = 'wide', ready = null, turnNo = 0;
+  const fileName = () => (S.name.replace(/[\\/:*?"<>|\x00-\x1f]/g, '').replace(/^[.\s]+|[.\s]+$/g, '') || 'Tonight Only') + '.png';
+  const canSend = touch && !!navigator.canShare?.({files:[new File([''], 'a.png', {type:'image/png'})]});
+  if (canSend) $('shotsend').textContent = 'Share Image';
+  else if (!navigator.clipboard?.write || !window.ClipboardItem) $('shotsend').hidden = true;
+  $('shape').innerHTML = Object.entries(SHAPES).map(([v, [l]]) => `<label><input type="radio" name="shape" value="${v}"${v === shape ? ' checked' : ''}>${l}</label>`).join('');
+  const makeShot = async () => {
+    const mine = ++turnNo;
+    ready = null; $('shotsave').disabled = $('shotsend').disabled = true; $('shotnote').textContent = 'Drawing the sign.';
+    try {
+      const made = await drawPicture(shape);
+      if (mine !== turnNo) return;
+      const view = $('shotcanvas'); view.width = made.out.width; view.height = made.out.height; view.getContext('2d').drawImage(made.out, 0, 0);
+      ready = made.blob; $('shotsave').disabled = $('shotsend').disabled = false;
+      $('shotnote').textContent = `PNG, ${made.out.width} × ${made.out.height} pixels.`;
+    } catch { if (mine === turnNo) $('shotnote').textContent = 'The image could not be drawn. Close this and try again.'; }
+  };
+  $('shotopen').onclick = () => { if (preview) stopPreview(); shot.showModal(); makeShot(); };
+  $('shotclose').onclick = () => shot.close();
+  shot.addEventListener('click', e => { if (e.target === shot) shot.close(); });
+  shot.addEventListener('close', () => { turnNo++; ready = null; });
+  $('shape').addEventListener('change', e => { shape = e.target.value; makeShot(); });
+  $('shotsave').onclick = () => {
+    const a = document.createElement('a'), url = URL.createObjectURL(ready);
+    a.href = url; a.download = fileName(); a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    $('shotnote').textContent = `Sent ${fileName()} to your browser's downloads.`;
+  };
+  $('shotsend').onclick = async () => {
+    try {
+      if (canSend) return await navigator.share({files:[new File([ready], fileName(), {type:'image/png'})]});
+      await navigator.clipboard.write([new ClipboardItem({'image/png':ready})]);
+      $('shotnote').textContent = 'Image copied. Paste it into a post or message.';
+    } catch (e) { if (e.name !== 'AbortError') $('shotnote').textContent = 'That did not work in this browser. Click Save Image instead.'; }
   };
 
   const help = $('help'), helpLang = $('helplang');

@@ -46,6 +46,12 @@ With **Fireworks At Zero** on, fireworks go up behind the sign for about 25 seco
 
 It works in links too. Everyone reaches zero at the same moment, even in another time zone, as long as their device's clock is right.
 
+## Save an Image
+
+Click **Save Image** to make a PNG picture of the sign. Pick **Wide**, **Square**, or **Tall**, then save or copy it. On a phone you can share it straight to an app.
+
+The picture shows the sign as it is now, with every bulb lit. A countdown stays at the time you made the image.
+
 ## Christmas Sample
 
 Click **Load Christmas Sample** at the bottom of the controls, then change the words to suit your party. The same design is also available as a file: [xmas-party.json](samples/xmas-party.json).
