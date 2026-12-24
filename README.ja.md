@@ -10,7 +10,7 @@
 
 ## 機能
 
-- **外枠 9 種**：Movie Palace、Art Deco、Streamline、Drive-In、Art House、Airport、Ballpark、Jazz Club、Pub。劇場名は、それぞれの時代に合う書体で装飾部分に入ります。
+- **外枠 10 種**：Movie Palace、Art Deco、Streamline、Drive-In、Art House、Airport、Ballpark、Jazz Club、Pub、Carnival。劇場名は、それぞれの時代に合う書体で装飾部分に入ります。
 - **Reader Board 3 種**：Changeable（差し替え文字）、Black Felt、LED Dot。最大 6 行で、行ごとに赤文字にできます。
 - **電飾 6 種**：Off、Steady、Chase、Alternate、Twinkle、Wave。速さ、明るさ、電球の色を調整でき、電球は枠ごとに非表示にもできます。
 - **Night / Day モード**：操作画面だけでなく、看板と背景も昼夜で変わります。
@@ -83,6 +83,12 @@
 ![黒板のある Pub の正面](screenshots/pub.png)
 
 **Pub** は、金文字の看板と黒板の組み合わせです。文言はチョークの手書き風になり、大文字と小文字は入力したとおりに出ます。行の横の **A** をクリックすると、赤い大文字になります。**Letter Tilt** で行の傾きを変えられます。文字板の種類は使いません。電飾は使えます。
+
+## Carnival（移動遊園地）
+
+![電球の列が付いた縞模様のテント](screenshots/carnival.png)
+
+**Carnival** は、観覧車を背にした縞模様のテントです。名前は、上が弓なりにふくらむポスター風の大文字になります。3 種類の文字板と電飾の設定は、すべて使えます。
 
 ## クリスマスの見本
 

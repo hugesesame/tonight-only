@@ -381,6 +381,10 @@ html:has(#stage.full){overflow:hidden}
     <dl>
       <div><dt>Chalkboard</dt><dd>Lines are written in chalk, with upper and lower case as you type them. Click <b>A</b> beside a line for red capitals. <b>Letter Tilt</b> slopes each line.</dd></div>
     </dl>
+    <h3>Carnival</h3>
+    <dl>
+      <div><dt>Name</dt><dd>The name is set in poster capitals that rise to an arch. A long name gets smaller to fit.</dd></div>
+    </dl>
     <h3>Changing Messages</h3>
     <dl>
       <div><dt>Add A Message</dt><dd>Click <b>Add Message</b>. A sign holds up to three. Pick <b>Message 1</b>, <b>2</b>, or <b>3</b> to edit it.</dd></div>
@@ -472,6 +476,10 @@ html:has(#stage.full){overflow:hidden}
     <dl>
       <div><dt>黒板</dt><dd>文言はチョークの手書き風になります。大文字と小文字は、入力したとおりに出ます。行の横の <b>A</b> をクリックすると、赤い大文字になります。<b>Letter Tilt</b> で行の傾きを変えられます。</dd></div>
     </dl>
+    <h3>Carnival（移動遊園地）</h3>
+    <dl>
+      <div><dt>名前</dt><dd>名前は、上が弓なりにふくらむポスター風の大文字になります。長い名前は、枠に収まるように小さくなります。</dd></div>
+    </dl>
     <h3>文言の入れ替え</h3>
     <dl>
       <div><dt>文言を足す</dt><dd><b>Add Message</b> をクリックします。最大 3 枚です。<b>Message 1</b>〜<b>3</b> で、編集する文言を選びます。</dd></div>
@@ -526,7 +534,7 @@ if (isOutput) { document.documentElement.classList.add('output'); document.title
 const $ = id => document.getElementById(id);
 
 /* ---------- State ---------- */
-const FRAMES = {palace:'Movie Palace', deco:'Art Deco', stream:'Streamline', drivein:'Drive-In', arthouse:'Art House', airport:'Airport', ballpark:'Ballpark', jazz:'Jazz Club', pub:'Pub'};
+const FRAMES = {palace:'Movie Palace', deco:'Art Deco', stream:'Streamline', drivein:'Drive-In', arthouse:'Art House', airport:'Airport', ballpark:'Ballpark', jazz:'Jazz Club', pub:'Pub', carnival:'Carnival'};
 const OPTIONS = {
   frame: FRAMES,
   board: {letter:'Changeable', felt:'Black Felt', led:'LED Dot'},
@@ -543,7 +551,7 @@ const defaults = () => ({
   name:'Starlight', frame:'palace', board:'letter',
   lines:[{t:'Tonight Only',red:true},{t:'The Midnight Matinee',red:false},{t:'Doors Open At 7',red:false}],
   tilt:4, pattern:'chase', speed:5, bright:8, color:'warm', mode:'night', backdrop:'street', weather:'clear',
-  bulbs:{palace:true, deco:true, stream:true, drivein:true, arthouse:false, airport:false, ballpark:true, jazz:true, pub:true},
+  bulbs:{palace:true, deco:true, stream:true, drivein:true, arthouse:false, airport:false, ballpark:true, jazz:true, pub:true, carnival:true},
   count:{on:false, at:null, done:'Happy New Year', fire:true},
   more:[], hold:5, loop:true
 });
@@ -695,6 +703,36 @@ function lettering(text, font, x, y, maxW, maxSize, layers, {anchor = 'middle', 
 
 /* ---------- Frames ---------- */
 /* Each returns body (painted metal), lit (self-lit parts), board (reader board opening), bulbs and wall. */
+/* Poster letters: flat along the bottom, rising to an arch along the top. */
+function posterName(text, night) {
+  const chars = [...text.toUpperCase()], font = `400 $px ${PLATES}`, wide = chars.map(c => c > '\u024f' ? .8 : 1);
+  if (!text.trim()) return '';
+  const adv = chars.map((c, i) => measure(font, c) * wide[i] + .035), total = adv.reduce((a, b) => a + b, 0);
+  const tall = x => 311 - ARCH(x) - 34, mid = tall(800) / .7;
+  const sx = Math.min(740 / total, mid * .95), k = Math.min(1, sx * 2.1 / mid);
+  let cx = 800 - total * sx / 2, face = '';
+  chars.forEach((c, i) => {
+    const w = adv[i] * sx, x = cx + w / 2, H = tall(x), sy = H / .7 * k, base = 311 - H * (1 - k) / 2 - (wide[i] < 1 ? sy * .06 : 0);
+    if (c.trim()) face += `<text text-anchor="middle" transform="translate(${f1(x)} ${f1(base)}) scale(${(sx * wide[i] / 100).toFixed(4)} ${(sy * wide[i] / 100).toFixed(4)})">${esc(c)}</text>`;
+    cx += w;
+  });
+  const depth = Math.max(2, Math.min(7, sx * .035)), copy = (d, fill, extra = '') => `<g transform="translate(${f1(d)} ${f1(d)})" fill="${fill}"${extra}>${face}</g>`;
+  return `<g font-family='${PLATES}' font-size="100">${copy(depth * 1.5, '#1c0306')}${[1, .75, .5, .25].map(d => copy(depth * d, night ? '#d8921f' : '#cf8a1c')).join('')}${copy(0, night ? '#fff3d3' : '#fff6e0')}</g>`;
+}
+const ARCH = x => { const t = (x - 380) / 840; return 212 - 288 * t * (1 - t); };
+/* A striped tent seen from the front, drawn around x with its ground line at y. */
+function bigTop(x, y, k, [red, cream, shade], n = 15) {
+  const X = i => -670 + 1340 * i / n, side = i => `Q${f1(X(i) * .62)} -662 ${f1(X(i))} -480`;
+  let roof = '', walls = '', lace = '';
+  for (let i = 0; i < n; i++) {
+    const c = i % 2 ? cream : red, w = 1340 / n, a = X(i), b = X(i + 1);
+    walls += `<path d="M${f1(a * .955)} -480H${f1(b * .955)}V0H${f1(a * .955)}Z" fill="${c}"/>`;
+    roof += `<path d="M0 -788${side(i)}H${f1(b)}Q${f1(b * .62)} -662 0 -788Z" fill="${c}"/>`;
+    lace += `<path d="M${f1(a)} -484H${f1(b)}V-446A${f1(w / 2)} 36 0 0 1 ${f1(a)} -446Z" fill="${i % 2 ? red : cream}"/>`;
+  }
+  return `<g transform="translate(${x} ${y}) scale(${k})">${walls}<path d="M-640 -480H640V-390H-640Z" fill="${shade}" opacity=".42"/>${roof}<path d="M0 -788${side(0)}H${f1(X(3))}Q${f1(X(3) * .62)} -662 0 -788Z" fill="${shade}" opacity=".2"/>${lace}<path d="M-672 -484H672" stroke="#d9a03a" stroke-width="7"/>
+    <path d="M0 -782V-842" stroke="#d9a03a" stroke-width="6"/><path d="M2 -842Q34 -856 62 -838T112 -838L92 -822L108 -804Q80 -796 56 -806T2 -806Z" fill="${red}"/></g>`;
+}
 const BUILD = {
   palace(p, s, night) {
     const crest = 'M214 420V372C300 372 350 338 384 286C430 214 500 178 610 174C660 96 726 66 800 66C874 66 940 96 990 174C1100 178 1170 214 1216 286C1250 338 1300 372 1386 372V420';
@@ -892,6 +930,19 @@ const BUILD = {
     const lit = `<defs>${grad(p + 'gilt', [[0,'#fff0b8'],[.45,'#e9b949'],[.55,'#c98f28'],[1,'#f3d27c']], 'gradientUnits="userSpaceOnUse" x1="0" y1="100" x2="0" y2="215"')}</defs>` + nm
       + [256, 1344].map(x => (night ? `<circle cx="${x}" cy="430" r="120" fill="url(#${p}spill)"/>` : '') + lantern(x)).join('');
     return {body, lit, board:[316,352,968,392], wall:'tavern', bulbs:[along(swag, 43, 9).map(b => ({...b, y:b.y + 9}))]};
+  },
+
+  carnival(p, s, night) {
+    const tent = night ? ['#c42530','#f5e2b8','#2a0a0c'] : ['#c8262f','#f8ecd0','#5a1a10'];
+    const panel = 'M380 350V212Q800 68 1220 212V350Z', edge = 'M396 336V224Q800 86 1204 224V336Z', frame = rr(296, 436, 1008, 332, 14);
+    const body = `<g filter="url(#${p}sh)">${bigTop(800, 852, 1, tent)}</g>
+      <g filter="url(#${p}sh)"><path d="${panel}" fill="#5e0e18" stroke="url(#${p}gold)" stroke-width="9" stroke-linejoin="round"/></g>
+      <path d="M520 354H548V436H520ZM1052 354H1080V436H1052Z" fill="url(#${p}gold)"/>
+      <g filter="url(#${p}sh)"><path d="${frame}" fill="#8e1722" stroke="url(#${p}gold)" stroke-width="9"/></g>
+      <rect x="338" y="478" width="924" height="248" fill="#3a0a10"/>`;
+    const slope = [-1, 1].map(d => along(`M800 64Q${800 + d * 415.4} 190 ${800 + d * 670} 372`, 38, 8).filter(b => b.x < 350 || b.x > 1250 || b.y < ARCH(b.x) - 26));
+    return {body, lit:posterName(s.name, night), board:[344,484,912,236], wall:'midway',
+      bulbs:[along(edge, 33, 8, 0, true), along(rr(317, 457, 966, 290, 6), 32, 8, 0, true), ...slope]};
   }
 };
 
@@ -910,6 +961,35 @@ function wall(p, s, kind, night) {
     const stars = night ? Array.from({length:150}, (_, i) => `<circle cx="${f1(rand(i, 1) * 4200 - 1300)}" cy="${f1(rand(i, 2) * 1300 - 750)}" r="${f1(.7 + rand(i, 3) * 1.5)}" opacity="${f1(.3 + rand(i, 4) * .6)}"/>`).join('') : '';
     const mesa = 'M-2400 2800V852H-700L-620 806H-260L-200 846H120L230 822L420 858H900L1010 800H1210L1290 838H1640L1760 790H2100L2180 850H4000V2800Z';
     return `<defs>${g}</defs><rect ${big} fill="url(#${p}sky)"/><g fill="#fff">${stars}</g><path d="${mesa}" fill="${night ? '#150f22' : '#a7866a'}"/>`;
+  }
+  if (kind === 'midway') {
+    /* Fairground: a big wheel and smaller tents behind, a sawdust path in front. */
+    const G = 846, dark = night ? '#120f24' : '#7f9b90', steel = night ? '#5b4a6d' : '#f7f1df', cars = night ? ['#a8323b','#c99a3c','#b9a67f'] : ['#c8262f','#e0a030','#f8ecd0'];
+    const g = grad(p + 'dusk', night ? [[0,'#0b0d24'],[.6,'#261f47'],[1,'#7a3a55']] : [[0,'#6fb2d2'],[1,'#e9efdf']], 'gradientUnits="userSpaceOnUse" x1="0" y1="-500" x2="0" y2="846"');
+    const stars = night ? Array.from({length:150}, (_, i) => `<circle cx="${f1(rand(i, 5) * 4400 - 1400)}" cy="${f1(rand(i, 6) * 1900 - 1300)}" r="${f1(.8 + rand(i, 7) * 1.5)}" opacity="${f1(.3 + rand(i, 8) * .6)}"/>`).join('') : '';
+    const cx = 1230, cy = -40, R = 500; let spokes = '', seats = '', lamps = '';
+    for (let i = 0; i < 16; i++) {
+      const a = (i + .5) / 16 * 2 * Math.PI, x = cx + R * Math.cos(a), y = cy + R * Math.sin(a);
+      spokes += `M${cx} ${cy}L${f1(x)} ${f1(y)}`;
+      seats += `<path d="M${f1(x)} ${f1(y)}v22" stroke="${steel}" stroke-width="4"/><path d="M${f1(x - 32)} ${f1(y + 40)}Q${f1(x)} ${f1(y + 2)} ${f1(x + 32)} ${f1(y + 40)}Z" fill="${cars[i % 3]}"/><path d="M${f1(x - 28)} ${f1(y + 52)}h56l-8 24h-40Z" fill="${cars[i % 3]}"/>`;
+    }
+    if (night) for (let i = 0; i < 64; i++) { const a = i / 64 * 2 * Math.PI; lamps += `<circle cx="${f1(cx + (R - 26) * Math.cos(a))}" cy="${f1(cy + (R - 26) * Math.sin(a))}" r="4.5"/>`; }
+    /* A ticket booth stands on the path. Only tall screens reach down to it. */
+    const [red, cream] = night ? ['#8f1b26','#bfa983'] : ['#c8262f','#f8ecd0'], gold = night ? '#b5842f' : '#d9a03a';
+    const slats = Array.from({length:7}, (_, i) => `<path d="M${-119 + i * 34} -96h34V0h-34Z" fill="${i % 2 ? cream : red}"/><path d="M${f1(-140 + i * 40)} -232h40v18a20 15 0 0 1 -40 0Z" fill="${i % 2 ? red : cream}"/>`).join('');
+    const booth = `<g transform="translate(330 1350)"><ellipse cx="6" cy="2" rx="170" ry="16" fill="#000" opacity=".25"/><rect x="-119" y="-226" width="238" height="226" fill="${night ? '#4a1018' : '#8e1722'}"/><rect x="-88" y="-204" width="176" height="104" fill="${night ? '#ffd68a' : '#5a3a30'}"/>${slats}<rect x="-134" y="-104" width="268" height="13" fill="${gold}"/>
+      <path d="M-140 -231L-96 -278H96L140 -231Z" fill="${red}"/><rect x="-104" y="-318" width="208" height="50" rx="6" fill="${cream}" stroke="${gold}" stroke-width="5"/><text y="-281" text-anchor="middle" font-family="Bebas Neue" font-size="42" letter-spacing="3" fill="${night ? '#6b111b' : '#a81c26'}">Tickets</text></g>`;
+    const far = night ? ['#4e1a30','#6f5a64','#0d0818'] : ['#cf6a62','#f1e7d0','#5a3a30'];
+    const tents = [[-330, .5], [-1010, .62], [1960, .55], [2640, .66]].map(([x, k]) => bigTop(x, G + 4, k, far, 11)).join('');
+    /* Barriers and straw grow toward the viewer. */
+    let posts = '', straw = '';
+    for (const d of [-1, 1]) { let rail = ''; for (let i = 0, y = 884, z = 1; y < 2700; i++, y += 74 * z, z *= 1.22) { const x = 800 + d * (700 + (y - 884) * .34), t = 62 * z; posts += `<path d="M${f1(x)} ${f1(y)}V${f1(y - t)}" stroke="${i % 2 ? (night ? '#b59c74' : '#f8ecd0') : (night ? '#7d1a24' : '#c8262f')}" stroke-width="${f1(11 * z)}" stroke-linecap="round"/>`; rail += `${i ? 'L' : 'M'}${f1(x)} ${f1(y - t * .8)}`; } posts = `<path d="${rail}" fill="none" stroke="${night ? '#8f6a2c' : '#d9a03a'}" stroke-width="7"/>` + posts; }
+    for (let i = 0; i < 260; i++) { const u = rand(i, 40), y = 880 + u * u * 1700, z = 1 + (y - 880) / 420, x = 800 + (rand(i, 41) - .5) * 2 * (640 + (y - 884) * .3), a = (rand(i, 42) - .5) * 1.4; straw += `M${f1(x)} ${f1(y)}l${f1(15 * z * Math.cos(a))} ${f1(7 * z * Math.sin(a))}`; }
+    return `<defs>${g}</defs><rect ${big} fill="url(#${p}dusk)"/><g fill="#fff">${stars}</g>
+      <path d="M${cx} ${cy}L${cx - 250} ${G}M${cx} ${cy}L${cx + 250} ${G}" stroke="${steel}" stroke-width="20"/><path d="${spokes}" stroke="${steel}" stroke-width="4"/><circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${steel}" stroke-width="9"/><circle cx="${cx}" cy="${cy}" r="${R - 52}" fill="none" stroke="${steel}" stroke-width="5"/>${seats}<circle cx="${cx}" cy="${cy}" r="34" fill="${cars[1]}"/><g fill="#ffdc93">${lamps}</g>
+      <path d="M-2400 ${G}V790Q-1700 730 -900 786T500 780T1900 776T4000 790V${G}Z" fill="${dark}"/>${tents}
+      <rect x="-2400" y="${G}" width="6400" height="2000" fill="${night ? '#1b2320' : '#7f9a5c'}"/><path d="M110 ${G}H1490L2130 2800H-530Z" fill="${night ? '#3b2a26' : '#d3b27c'}"/><path d="${straw}" stroke="${night ? '#6b4d38' : '#eed9a4'}" stroke-width="4" stroke-linecap="round"/>
+      ${night ? `<ellipse cx="800" cy="900" rx="1000" ry="420" fill="url(#${p}spill)" opacity=".8"/>` : ''}${posts}${booth}`;
   }
   if (kind === 'tavern') {
     /* Painted panels at street level, timber and plaster above, cobbles below. */
@@ -1497,6 +1577,7 @@ async function drawPicture(shape) {
   const [back, front] = box.children, style = document.createElementNS('http://www.w3.org/2000/svg', 'style');
   style.textContent = fontRules(r.svg);
   back.prepend(front.querySelector('defs').cloneNode(true)); front.prepend(style);
+  const signage = style.cloneNode(); signage.textContent = fontRules(r.back); back.prepend(signage);
   const out = document.createElement('canvas'), pen = out.getContext('2d'), urls = [];
   out.width = w; out.height = h;
   const k = w / across, view = {k, vw:across, vh:down, x0:800 - across / 2, y0:450 - down / 2};

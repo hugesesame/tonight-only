@@ -10,7 +10,7 @@ Design a theater marquee sign in your browser. Light it up full screen on a phon
 
 ## Features
 
-- **Nine frames:** Movie Palace, Art Deco, Streamline, Drive-In, Art House, Airport, Ballpark, Jazz Club, and Pub. Your theater name is set into each one in a matching typeface.
+- **Ten frames:** Movie Palace, Art Deco, Streamline, Drive-In, Art House, Airport, Ballpark, Jazz Club, Pub, and Carnival. Your theater name is set into each one in a matching typeface.
 - **Three reader boards:** Changeable letters, Black Felt, and LED Dot. Up to six lines, each in the standard color or red.
 - **Six light patterns:** Off, Steady, Chase, Alternate, Twinkle, and Wave, with speed, brightness, and bulb color. Bulbs can be hidden on any frame.
 - **Night and Day modes** that change the sign and its surroundings as well as the controls.
@@ -83,6 +83,12 @@ The **Jazz Club** frame puts your theater name on a vertical neon sign. Up to te
 ![Pub front with a chalkboard](screenshots/pub.png)
 
 The **Pub** frame has gold lettering over a chalkboard. Lines are written in chalk, with upper and lower case as you type them. Click **A** beside a line for red capitals. **Letter Tilt** slopes each line. Reader board styles are not used here. Lights are.
+
+## Carnival
+
+![Striped carnival tent with rows of bulbs](screenshots/carnival.png)
+
+The **Carnival** frame is a striped tent with a Ferris wheel behind it. The name is set in poster capitals that rise to an arch. All three reader boards and all light settings work here.
 
 ## Christmas Sample
 
