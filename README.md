@@ -90,6 +90,18 @@ The **Pub** frame has gold lettering over a chalkboard. Lines are written in cha
 
 The **Carnival** frame is a striped tent with a Ferris wheel behind it. The name is set in poster capitals that rise to an arch. All three reader boards and all light settings work here.
 
+## Save As A Video
+
+Click **Save Video**, pick a shape, and click **Make Video**. The sign lights up from the dark and plays its messages. The video has no sound and is usually 8 to 20 seconds long.
+
+The browser records the sign as it plays, so keep the page in front until it finishes. The file is an MP4 in current versions of Chrome and Safari. A browser that cannot record MP4 makes a WebM file, which some apps do not accept.
+
+With a countdown on, **End With The Last Ten Seconds** records the final seconds, the ending, and the fireworks, even if the real moment is days away. Turn it off to record the time left right now.
+
+## New Year Sample
+
+Click **Load New Year Sample** for a sign that counts down to midnight on your next January 1, then sets off fireworks. Everyone who opens your link reaches zero at the same moment as you.
+
 ## Christmas Sample
 
 Click **Load Christmas Sample** at the bottom of the controls, then change the words to suit your party. The same design is also available as a file: [xmas-party.json](samples/xmas-party.json).

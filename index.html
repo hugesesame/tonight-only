@@ -174,7 +174,8 @@ footer .btns{display:grid;grid-template-columns:1fr auto;gap:8px}
 #shot header{padding:0 0 12px;border:0}
 #shot h2{font:400 28px/1.1 "Bebas Neue",sans-serif;letter-spacing:.035em;margin:0;padding-top:4px}
 #shotview{display:grid;place-items:center;height:min(300px,46dvh);margin-bottom:14px;background:var(--void)}
-#shotview canvas{display:block;max-width:100%;max-height:min(300px,46dvh)}
+#shotview canvas,#shotview video:not([hidden]){display:block;max-width:100%;max-height:min(300px,46dvh)}
+#finalerow:not([hidden]){margin-top:12px}
 #shot .btns{display:flex;gap:8px;margin-top:14px}
 #shot .btns .main{flex:1}
 #shot .btn:disabled{opacity:.45;cursor:default}
@@ -311,9 +312,9 @@ html:has(#stage.full){overflow:hidden}
     <section><div class="row"><span>Backdrop</span><div id="backdrop" class="seg c2" role="radiogroup" aria-label="Backdrop"></div></div>
       <div class="row"><span>Weather</span><div id="weather" class="seg c2" role="radiogroup" aria-label="Weather"></div></div>
       <div class="files"><button class="link" id="save">Save Design</button><button class="link" id="load">Load Design</button><button class="link" id="reset">Reset Design</button></div>
-      <div class="files"><button class="link" id="share">Copy Link</button><button class="link" id="shotopen" aria-haspopup="dialog">Save Image</button></div>
+      <div class="files"><button class="link" id="share">Copy Link</button><button class="link" id="shotopen" aria-haspopup="dialog">Save Image</button><button class="link" id="filmopen" aria-haspopup="dialog">Save Video</button></div>
       <div class="files"><button class="link" id="xmas">Load Christmas Sample</button><button class="link" id="airport">Load Airport Sample</button></div>
-      <div class="files"><button class="link" id="ballpark">Load Ballpark Sample</button></div>
+      <div class="files"><button class="link" id="ballpark">Load Ballpark Sample</button><button class="link" id="newyear">Load New Year Sample</button></div>
       <input type="file" id="file" accept=".json,application/json" hidden></section>
   </div>
   <footer><div class="btns"><button class="btn main" id="open">Open Output Window</button><button class="btn" id="full">Full Screen</button></div>
@@ -328,8 +329,9 @@ html:has(#stage.full){overflow:hidden}
 </dialog>
 <dialog id="shot" aria-labelledby="shottitle">
   <header><h2 id="shottitle">Save Image</h2><button class="btn" id="shotclose">Close</button></header>
-  <div id="shotview"><canvas id="shotcanvas" role="img" aria-label="The image to save"></canvas></div>
-  <div id="shape" class="seg c3" role="radiogroup" aria-label="Image Shape"></div>
+  <div id="shotview"><canvas id="shotcanvas" role="img" aria-label="The image to save"></canvas><video id="shotvideo" controls playsinline loop muted hidden></video></div>
+  <div id="shape" class="seg c3" role="radiogroup" aria-label="Shape"></div>
+  <label class="check" id="finalerow" hidden><input type="checkbox" id="finale" checked>End With The Last Ten Seconds</label>
   <div class="btns"><button class="btn main" id="shotsave">Save Image</button><button class="btn" id="shotsend">Copy Image</button></div>
   <p id="shotnote" role="status"></p>
 </dialog>
@@ -419,6 +421,7 @@ html:has(#stage.full){overflow:hidden}
     <h3>Save An Image</h3>
     <dl>
       <div><dt>Save Image</dt><dd>Makes a PNG picture of the sign for a post or message. Pick <b>Wide</b>, <b>Square</b>, or <b>Tall</b>, then save or copy it. On a phone you can share it to an app.</dd></div>
+      <div><dt>Save Video</dt><dd>Makes a video without sound: the sign lights up, then plays its messages. Pick a shape and click <b>Make Video</b>. It records as it plays, so keep the page in front until it finishes. With a countdown on, <b>End With The Last Ten Seconds</b> shows the end of the countdown and what comes after it, even if the real moment is days away.</dd></div>
       <div><dt>What It Shows</dt><dd>The sign as it is now, with every bulb lit. With more than one message, it shows the one you are editing. A countdown stays at the time you made the image.</dd></div>
     </dl>
     <h3>Saving And Loading</h3>
@@ -427,6 +430,7 @@ html:has(#stage.full){overflow:hidden}
       <div><dt>Save Design</dt><dd>Saves the text and all settings as a JSON file. Chrome and Edge let you choose the folder. Other browsers use their own download settings.</dd></div>
       <div><dt>Load Design</dt><dd>Opens a saved JSON file. You are asked to confirm first, because it replaces your current design.</dd></div>
       <div><dt>Christmas Sample</dt><dd>Click <b>Load Christmas Sample</b> for a ready-made party sign, then change the words. It also asks before replacing your design.</dd></div>
+      <div><dt>New Year Sample</dt><dd>Click <b>Load New Year Sample</b> for a sign that counts down to your next New Year, with fireworks at midnight.</dd></div>
       <div><dt>Reset Design</dt><dd>Returns to the original sign. <b>Undo Reset</b> brings yours back until you make another change.</dd></div>
     </dl>
   </div>
@@ -514,6 +518,7 @@ html:has(#stage.full){overflow:hidden}
     <h3>画像で保存する</h3>
     <dl>
       <div><dt>Save Image</dt><dd>看板を PNG 画像にします。SNS やメッセージに貼れます。<b>Wide</b>（横長）、<b>Square</b>（正方形）、<b>Tall</b>（縦長）から選び、保存かコピーをします。スマホでは、アプリを選んで共有できます。</dd></div>
+      <div><dt>Save Video</dt><dd>電球が灯り、文言が入れ替わる様子を、音のない動画にします。形を選んで <b>Make Video</b> をクリックします。再生しながら録るので、終わるまでこの画面を開いたままにしてください。カウントダウンがオンなら、<b>End With The Last Ten Seconds</b> で、最後の 10 秒と 0 になった後の様子を先に録れます。</dd></div>
       <div><dt>写る内容</dt><dd>今の看板が、電球がすべて灯った状態で写ります。文言が複数ある時は、編集中の 1 枚です。カウントダウンは、画像を作った時の残り時間のまま止まります。</dd></div>
     </dl>
     <h3>保存と読み込み</h3>
@@ -522,6 +527,7 @@ html:has(#stage.full){overflow:hidden}
       <div><dt>Save Design</dt><dd>文言とすべての設定を JSON ファイルに保存します。Chrome と Edge では保存場所を選べます。ほかのブラウザでは、ブラウザのダウンロード設定に従います。</dd></div>
       <div><dt>Load Design</dt><dd>保存した JSON ファイルを読み込みます。現在のデザインは置き換わるため、先に確認画面が出ます。</dd></div>
       <div><dt>クリスマスの見本</dt><dd><b>Load Christmas Sample</b> をクリックすると、パーティー用の看板が出ます。文言は自由に書き換えられます。この時も、置き換える前に確認画面が出ます。</dd></div>
+      <div><dt>大晦日の見本</dt><dd><b>Load New Year Sample</b> をクリックすると、次の元日 0 時までを数える看板が出ます。0 時になると花火が上がります。</dd></div>
       <div><dt>Reset Design</dt><dd>最初の看板に戻します。次の変更をするまでは、<b>Undo Reset</b> で元のデザインに戻せます。</dd></div>
     </dl>
   </div>
@@ -565,6 +571,13 @@ const XMAS = {
   tilt:5, pattern:'twinkle', speed:4, bright:9, color:'multi', mode:'night', backdrop:'street', weather:'snow',
   bulbs:{palace:true, deco:true, stream:true, drivein:true, arthouse:true}
 };
+/* The countdown ends at the reader's next New Year. */
+const newYear = () => { const y = new Date().getFullYear() + 1; return {
+  name:"New Year's Eve", frame:'deco', board:'letter',
+  lines:[{t:'Party Till Sunrise',red:true},{t:'Champagne At Midnight',red:false}],
+  tilt:3, pattern:'twinkle', speed:4, bright:9, color:'ivory', mode:'night', backdrop:'street', weather:'clear',
+  count:{on:true, at:+new Date(y, 0, 1), done:`Welcome ${y}`, fire:true}
+}; };
 /* Same design as samples/airport.json. */
 const AIRPORT = {
   name:'Departures', frame:'airport', board:'letter',
@@ -854,7 +867,7 @@ const BUILD = {
   },
 
   airport(p, s, night) {
-    const now = new Date(), time = [now.getHours(), now.getMinutes()].map(v => String(v).padStart(2, '0')).join(':'), font = '600 $px "Barlow Semi Condensed"';
+    const now = new Date(clock()), time = [now.getHours(), now.getMinutes()].map(v => String(v).padStart(2, '0')).join(':'), font = '600 $px "Barlow Semi Condensed"';
     const plane = 'M0-34C4-34 6-28 6-22V-8L34 8V15L6 6V22L14 28V33L0 29L-14 33V28L-6 22V6L-34 15V8L-6-8V-22C-6-28-4-34 0-34Z';
     const body = `<path d="M380-1800V112M1220-1800V112" stroke="${night ? '#4a5260' : '#8b949b'}" stroke-width="16"/><path d="M376-1800V112M1216-1800V112" stroke="#fff" stroke-opacity=".35" stroke-width="3"/>
       <path d="M340 92H420V114H340ZM1180 92H1260V114H1180Z" fill="#30353d"/>
@@ -1075,7 +1088,10 @@ function clockText(n) {
   return (d ? `${d} ${d > 1 ? 'Days' : 'Day'} ` : '') + `${d ? two(h) : h}:${two(m)}:${two(n % 60)}`;
 }
 /* The last ten seconds and the ending take the whole board, whatever the messages say. */
-const left = s => s.count.on ? Math.ceil((s.count.at - Date.now()) / 1000) : Infinity;
+/* A video plays at its own time, so everything that moves asks here what time it is. */
+let warp = 0, filming = false;
+const clock = () => Date.now() + warp, still = () => calm.matches && !filming;
+const left = s => s.count.on ? Math.ceil((s.count.at - clock()) / 1000) : Infinity;
 const alone = s => { const n = left(s); return n <= 0 ? !!s.count.done.trim() : n <= 10; };
 /* The design as the board shows it now, with message k on it. */
 let page = 0;
@@ -1335,7 +1351,8 @@ function board(p, s, [x, y, w, h], night) {
   return out;
 }
 
-function sign(p, s, thumb) {
+/* A video needs the parts below and above the reader board on their own, as 'body' and 'lit'. */
+function sign(p, s, thumb, only) {
   const night = s.mode === 'night', f = BUILD[s.frame](p, s, night), show = s.bulbs[s.frame];
   const bulbs = show ? f.bulbs.flatMap((g, gi) => g.map((b, j) => ({...b, g:gi, u:j / g.length}))) : [];
   const c = COLORS[s.color];
@@ -1344,7 +1361,7 @@ function sign(p, s, thumb) {
   const label = [s.name, ...s.lines.map(l => l.say || (OWN[s.frame] ? cells(l).filter(Boolean).join(', ') : l.t))].filter(Boolean).join('. ');
   const back = wall(p, s, f.wall, night);
   return {bulbs, board:f.board, back:`<svg viewBox="${view}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${back}</svg>`, svg:`<svg viewBox="${view}" preserveAspectRatio="xMidYMid ${thumb ? 'slice' : 'meet'}" ${thumb ? 'aria-hidden="true"' : `role="img" aria-label="${esc(label)}"`}>${defs(p, night)}${thumb ? back : ''}
-    <g ${night ? 'filter="url(#' + p + 'dim)"' : ''}>${f.body}${show && f.rail || ''}</g>${board(p, s, f.board, night)}${f.lit}${dots}</svg>`};
+    ${only === 'lit' ? '' : `<g ${night ? 'filter="url(#' + p + 'dim)"' : ''}>${f.body}${show && f.rail || ''}</g>`}${only ? '' : board(p, s, f.board, night)}${only === 'body' ? '' : f.lit}${dots}</svg>`};
 }
 
 /* ---------- Bulbs ---------- */
@@ -1399,17 +1416,17 @@ function lightUp(hold = false) {
 function endLightUp() { if (lighting) { lighting = null; dirty = true; } }
 addEventListener('pointerdown', endLightUp);
 addEventListener('keydown', e => { if (!e.repeat) endLightUp(); });
-function shade(t, k, ox, oy) {
-  const deep = S.mode === 'night' ? .995 : .6;
+function shade(ctx, W, H, t, k, ox, oy, deep = S.mode === 'night' ? .995 : .6) {
   const front = deep * (1 - ramp(t, .4, 1.8)), sign = deep * (1 - ramp(t, 1.7, 2.3)), [x, y, w, h] = opening;
   ctx.globalAlpha = 1;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.fillStyle = `rgba(5,5,6,${front})`; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = `rgba(5,5,6,${front})`; ctx.fillRect(0, 0, W, H);
   ctx.setTransform(k, 0, 0, k, ox, oy);
   ctx.fillStyle = `rgba(5,5,6,${1 - (1 - sign) / (1 - front)})`; ctx.fillRect(x, y, w, h);
 }
 function paint(now) {
   requestAnimationFrame(paint);
+  if (filming) return;
   tick();
   turn(now);
   drawSky();
@@ -1430,8 +1447,8 @@ function paint(now) {
   dirty = false;
   const W = canvas.width, H = canvas.height, k = Math.min(W / 1600, H / 900), ox = (W - 1600 * k) / 2, oy = (H - 900 * k) / 2;
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H);
-  if (!bulbs.length) { if (lighting) shade(lt, k, ox, oy); }
-  else drawBulbs(ctx, bulbs, levels, k, ox, oy, () => { if (lighting) shade(lt, k, ox, oy); });
+  if (!bulbs.length) { if (lighting) shade(ctx, W, H, lt, k, ox, oy); }
+  else drawBulbs(ctx, bulbs, levels, k, ox, oy, () => { if (lighting) shade(ctx, W, H, lt, k, ox, oy); });
   if (snowing() && !indoors()) { ctx.setTransform(k, 0, 0, k, ox, oy); drawSnow(ctx, NEAR, viewBoxOf(W, H), lighting ? ramp(lt, .4, 1.8) : 1); }
 }
 function drawBulbs(ctx, bulbs, levels, k, ox, oy, between) {
@@ -1457,7 +1474,7 @@ function fit() {
 const FAR = [{n:270, r:[1.7, 3], fall:42, sway:14, a:.62}, {n:120, r:[3.2, 5.4], fall:74, sway:24, a:.88}], NEAR = [{n:16, r:[9, 18], fall:128, sway:40, a:.5}];
 const snowing = () => S.weather === 'snow', flake = disc(64, [[0,'rgba(255,255,255,1)'],[.35,'rgba(255,255,255,.8)'],[1,'rgba(255,255,255,0)']]);
 function drawSnow(g, layers, {x0, y0, vw, vh, k}, alpha = 1) {
-  const t = calm.matches ? 0 : Date.now() / 1000, m = 30, z = Math.max(1, .6 / k), wrap = (v, size) => ((v % size) + size) % size;
+  const t = still() ? 0 : clock() / 1000, m = 30, z = Math.max(1, .6 / k), wrap = (v, size) => ((v % size) + size) % size;
   const crowd = Math.min(3, vw * vh / 1.44e6);
   g.globalCompositeOperation = 'source-over'; g.fillStyle = '#fff';
   layers.forEach(({n, r, fall, sway, a}, l) => {
@@ -1497,8 +1514,13 @@ function drawSky() {
   const show = t > -3 && t < SHOW && !calm.matches;
   if (!show && !snowing()) { if (skyLit) { air.setTransform(1, 0, 0, 1, 0, 0); air.clearRect(0, 0, W, H); skyLit = false; } return; }
   skyLit = true;
-  const view = viewBoxOf(W, H), {k, vw, vh, x0, y0} = view;
-  air.setTransform(1, 0, 0, 1, 0, 0); air.globalCompositeOperation = 'source-over'; air.globalAlpha = 1; air.clearRect(0, 0, W, H);
+  air.setTransform(1, 0, 0, 1, 0, 0); air.clearRect(0, 0, W, H);
+  paintSky(air, viewBoxOf(W, H), W, H, t, show);
+}
+/* Draws over whatever is there, so a video can put the wall behind it. */
+function paintSky(air, view, W, H, t, show) {
+  const {k, vw, vh, x0, y0} = view;
+  air.setTransform(1, 0, 0, 1, 0, 0); air.globalCompositeOperation = 'source-over'; air.globalAlpha = 1;
   air.save(); air.setTransform(k, 0, 0, k, W / 2 - 800 * k, H / 2 - 450 * k); outside(air, view); air.setTransform(1, 0, 0, 1, 0, 0);
   if (snowing()) overcast(air, W, H);
   if (show) { air.fillStyle = `rgba(7,8,20,${.86 * ramp(t, -3, 0) * (1 - ramp(t, SHOW - 3, SHOW))})`; air.fillRect(0, 0, W, H); }
@@ -1639,8 +1661,8 @@ function turn(now) {
   dress(from, u);
 }
 /* Puts the board part way through a change. It depends only on the time, so a redraw in the middle is safe. */
-function dress(from, u) {
-  const face = stage.querySelector(':scope>svg [data-face]');
+function dress(from, u, svg = stage.querySelector(':scope>svg'), p = 'm') {
+  const face = svg?.querySelector('[data-face]');
   if (!face) return;
   if (boardOf(S) === 'flights') {
     /* Rows turn over from the top, like the old flap boards. */
@@ -1662,9 +1684,9 @@ function dress(from, u) {
     if (!step) { old?.remove(); face.removeAttribute('transform'); slot.removeAttribute('clip-path'); return; }
     if (!old) {
       const box = document.createElement('div');
-      box.innerHTML = `<svg>${board('m', current(S, from), opening, S.mode === 'night')}</svg>`;
+      box.innerHTML = `<svg>${board(p, current(S, from), opening, S.mode === 'night')}</svg>`;
       old = box.querySelector('[data-face]'); old.removeAttribute('data-face'); old.setAttribute('data-old', '');
-      slot.prepend(old); slot.setAttribute('clip-path', 'url(#mclip)');
+      slot.prepend(old); slot.setAttribute('clip-path', `url(#${p}clip)`);
     }
     const at = Math.round(u * cols) * slot.dataset.pitch;
     old.setAttribute('transform', `translate(${f1(-at)} 0)`);
@@ -1678,6 +1700,124 @@ function dress(from, u) {
   if (step === dressed) return;
   dressed = step;
   letters.forEach((pair, i) => { const hide = step && (off ? i < count : i >= count); pair.forEach(el => hide ? el.setAttribute('visibility', 'hidden') : el.removeAttribute('visibility')); });
+}
+
+/* ---------- Video ---------- */
+/* The sign lights up, plays its messages, and can end on the last ten seconds of the countdown.
+   Every still part is drawn beforehand. Then the browser records the canvas as it plays, so it takes as long as the video lasts. */
+const FILMS = ['video/mp4;codecs=avc1.640032', 'video/mp4;codecs=avc1.640028', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'];
+const filmType = () => window.MediaRecorder && HTMLCanvasElement.prototype.captureStream ? FILMS.find(t => MediaRecorder.isTypeSupported(t)) : null;
+const LAST = 13.4;
+function filmPlan(finale) {
+  const list = pages(S).flatMap((m, i) => hasText(m) ? [i] : []), n = list.length, hold = Math.min(S.hold, 4), step = hold + SWAP, first = list[0] ?? 0;
+  if (finale) return {start:S.count.at - LAST * 1000, length:LAST + (S.count.fire ? 9 : 4), at:() => ({page:first, from:null, u:0})};
+  return {start:Date.now(), length:n > 1 ? LIGHT_UP + n * hold + (n - 1) * SWAP : 8, at:T => {
+    const t = Math.max(0, T - LIGHT_UP), k = Math.floor(t / step);
+    if (n < 2 || alone(S)) return {page:first, from:null, u:0};
+    if (k >= n - 1) return {page:list[n - 1], from:null, u:0};
+    const u = Math.round((t - k * step - hold) / SWAP * 40) / 40;
+    return u > 0 ? {page:boardOf(S) === 'led' || u >= OFF_END ? list[k + 1] : list[k], from:list[k], u} : {page:list[k], from:null, u:0};
+  }};
+}
+/* Draws SVGs to canvases. Safari can leave out the fonts the first time, so each one is drawn twice. */
+async function rasters(jobs, halt) {
+  const urls = [], out = [], scratch = document.createElement('canvas').getContext('2d');
+  try {
+    const images = [];
+    for (let i = 0; i < jobs.length; i += 8) {
+      halt();
+      images.push(...await Promise.all(jobs.slice(i, i + 8).map(async ({svg, box:[x, y, w, h], px:[pw, ph]}) => {
+        const holder = document.createElement('div');
+        holder.innerHTML = svg.replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]/g, '');
+        const el = holder.firstElementChild, style = document.createElementNS('http://www.w3.org/2000/svg', 'style');
+        style.textContent = fontRules(svg); el.prepend(style);
+        el.setAttribute('viewBox', `${x} ${y} ${w} ${h}`); el.setAttribute('width', pw); el.setAttribute('height', ph);
+        const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(el)], {type:'image/svg+xml'})), img = new Image();
+        urls.push(url); img.src = url; await img.decode(); scratch.drawImage(img, 0, 0); return img;
+      })));
+    }
+    await new Promise(done => setTimeout(done, 200));
+    halt();
+    images.forEach((img, i) => { const c = document.createElement('canvas'); [c.width, c.height] = jobs[i].px; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); out.push(c); });
+  } finally { urls.forEach(url => URL.revokeObjectURL(url)); }
+  return out;
+}
+async function makeFilm(shape, finale, out, halt, progress) {
+  const [, w, , ] = SHAPES[shape], W = Math.min(w, shape === 'square' ? 1080 : w), H = shape === 'square' ? 1080 : SHAPES[shape][2];
+  const across = shape === 'wide' || S.frame === 'drivein' ? 1600 : 1440, down = across * H / W, k = W / across;
+  const view = {k, vw:across, vh:down, x0:800 - across / 2, y0:450 - down / 2}, ox = -view.x0 * k, oy = -view.y0 * k;
+  const plan = filmPlan(finale), night = S.mode === 'night', whole = {box:[view.x0, view.y0, across, down], px:[W, H]};
+  const moment = (T, work) => { warp = plan.start + T * 1000 - Date.now(); try { return work(); } finally { warp = 0; } };
+  const pen = out.getContext('2d'), lamps = document.createElement('canvas'), glow = lamps.getContext('2d');
+  filming = true;
+  try {
+    /* Work out every state the board goes through, and draw each one once. */
+    const jobs = [], seen = new Map(), use = (key, make) => { if (!seen.has(key)) { seen.set(key, jobs.length); jobs.push(make()); } return seen.get(key); };
+    const base = moment(0, () => sign('x', current(S, plan.at(0).page))), [bx, by, bw, bh] = base.board;
+    const x0 = Math.floor((bx - 24 - view.x0) * k), y0 = Math.floor((by - 24 - view.y0) * k), pw = Math.ceil((bw + 48) * k), ph = Math.ceil((bh + 48) * k);
+    const patch = {box:[view.x0 + x0 / k, view.y0 + y0 / k, pw / k, ph / k], px:[pw, ph]}, kit = defs('x', night);
+    use('wall', () => ({svg:base.back.replace('>', '>' + kit), ...whole}));
+    const states = [], live = opening, seconds = T => moment(T, () => left(S));
+    opening = base.board;
+    try {
+      for (let i = 0; i <= Math.ceil(plan.length * 20); i++) {
+        const T = i / 20, p = moment(T, () => plan.at(T)), n = seconds(T), day = isAirport(S) ? moment(T, () => Math.floor(clock() / 6e4)) : 0;
+        const time = n < Infinity ? (n <= 0 ? 0 : n) : '';
+        states.push({
+          body:use('body' + day, () => ({svg:moment(T, () => sign('x', current(S, p.page), false, 'body')).svg, ...whole})),
+          lit:use('lit' + day, () => ({svg:moment(T, () => sign('x', current(S, p.page), false, 'lit')).svg, ...whole})),
+          board:use(['board', p.page, p.from, p.u, time, day].join(), () => moment(T, () => {
+            const holder = document.createElement('div'), kept = dressed;
+            holder.innerHTML = `<svg>${kit}${board('x', current(S, p.page), base.board, night)}</svg>`;
+            dressed = null; dress(p.from, p.u, holder.firstElementChild, 'x'); dressed = kept;
+            return {svg:holder.innerHTML, ...patch};
+          }))
+        });
+        if (i % 20 === 19) { await new Promise(done => setTimeout(done)); halt(); }
+      }
+    } finally { opening = live; }
+    const art = await rasters(jobs, halt), bulbs = base.bulbs, levels = bulbs.map(() => 0), wallArt = art[seen.get('wall')];
+    out.width = lamps.width = W; out.height = lamps.height = H;
+    const frame = (T, dt) => moment(T, () => {
+      const s = states[Math.min(states.length - 1, Math.floor(T * 20))], ease = 1 - Math.exp(-dt / .055), t = clock() / 1000;
+      pen.setTransform(1, 0, 0, 1, 0, 0); pen.globalAlpha = 1; pen.globalCompositeOperation = 'source-over';
+      pen.drawImage(wallArt, 0, 0);
+      const boom = S.count.on && S.count.fire ? (clock() - S.count.at) / 1000 : -Infinity, show = boom > -3 && boom < SHOW;
+      if (show || snowing()) { paintSky(pen, view, W, H, boom, show); pen.setTransform(1, 0, 0, 1, 0, 0); pen.globalAlpha = 1; pen.globalCompositeOperation = 'source-over'; }
+      pen.drawImage(art[s.body], 0, 0); pen.drawImage(art[s.board], x0, y0); pen.drawImage(art[s.lit], 0, 0);
+      bulbs.forEach((b, i) => { const g = T < LIGHT_UP ? +(S.pattern !== 'off' && T > .3 + b.u * 1.2) : target(b, t); levels[i] += (g - levels[i]) * ease; });
+      glow.setTransform(1, 0, 0, 1, 0, 0); glow.clearRect(0, 0, W, H);
+      /* Not quite black at the start, because apps show the first frame as the preview. */
+      const dim = () => { if (T < LIGHT_UP) shade(glow, W, H, T, k, ox, oy, night ? .86 : .5); };
+      if (bulbs.length) drawBulbs(glow, bulbs, levels, k, ox, oy, dim); else dim();
+      pen.drawImage(lamps, 0, 0);
+      if (snowing() && !indoors()) { pen.setTransform(k, 0, 0, k, ox, oy); drawSnow(pen, NEAR, view, T < LIGHT_UP ? ramp(T, .4, 1.8) : 1); pen.setTransform(1, 0, 0, 1, 0, 0); }
+    });
+    halt(); frame(0, 0);
+    const type = filmType(), stream = out.captureStream(30), rec = new MediaRecorder(stream, {mimeType:type, videoBitsPerSecond:9e6}), parts = [];
+    rec.ondataavailable = e => { if (e.data.size) parts.push(e.data); };
+    const ended = new Promise((done, fail) => { rec.onstop = done; rec.onerror = fail; });
+    try {
+      rec.start();
+      await new Promise((done, fail) => {
+        let from = null, last = -1;
+        const step = now => {
+          try {
+            halt();
+            const T = (now - (from ??= now)) / 1000, i = Math.floor(T * 30 + .01);
+            if (i !== last) { frame(Math.min(T, plan.length), last < 0 ? 0 : (i - last) / 30); last = i; progress(Math.min(1, T / plan.length)); }
+            if (T >= plan.length) return setTimeout(done, 120);
+            requestAnimationFrame(step);
+          } catch (e) { fail(e); }
+        };
+        requestAnimationFrame(step);
+      });
+      if (rec.state !== 'inactive') rec.stop();
+      await ended;
+    } finally { if (rec.state !== 'inactive') rec.stop(); stream.getTracks().forEach(t => t.stop()); }
+    if (!parts.length) throw new Error('No video');
+    return new Blob(parts, {type:type.split(';')[0]});
+  } finally { filming = false; dirty = true; }
 }
 
 /* ---------- Linking The Two Windows ---------- */
@@ -1865,6 +2005,7 @@ function controls() {
   $('xmas').onclick = () => offer('Christmas Sample', XMAS);
   $('airport').onclick = () => offer('Airport Sample', {...AIRPORT, mode:S.mode});
   $('ballpark').onclick = () => offer('Ballpark Sample', {...BALLPARK, mode:S.mode});
+  $('newyear').onclick = () => offer('New Year Sample', newYear());
   /* Leaving a shared sign adds a history entry, so Back shows it again. */
   const leaveCard = () => {
     if (!document.documentElement.classList.contains('card')) return;
@@ -1905,29 +2046,65 @@ function controls() {
 
   /* The picture is ready before anyone clicks, since browsers only allow copying and sharing right after a click. */
   const shot = $('shot'), touch = matchMedia('(pointer:coarse)').matches;
-  let shape = 'wide', ready = null, turnNo = 0;
-  const fileName = () => (S.name.replace(/[\\/:*?"<>|\x00-\x1f]/g, '').replace(/^[.\s]+|[.\s]+$/g, '') || 'Tonight Only') + '.png';
-  const canSend = touch && !!navigator.canShare?.({files:[new File([''], 'a.png', {type:'image/png'})]});
-  if (canSend) $('shotsend').textContent = 'Share Image';
-  else if (!navigator.clipboard?.write || !window.ClipboardItem) $('shotsend').hidden = true;
+  let shape = 'wide', ready = null, turnNo = 0, film = false, busy = false;
+  const fileName = () => (S.name.replace(/[\\/:*?"<>|\x00-\x1f]/g, '').replace(/^[.\s]+|[.\s]+$/g, '') || 'Tonight Only') + (film ? ready?.type === 'video/webm' ? '.webm' : '.mp4' : '.png');
+  const canGive = (name, type) => touch && !!navigator.canShare?.({files:[new File([''], name, {type})]});
+  const canSend = canGive('a.png', 'image/png'), canCopy = !!navigator.clipboard?.write && !!window.ClipboardItem;
+  $('filmopen').hidden = !filmType();
+  /* A new shape or a closed dialog drops the finished video. */
+  const clearFilm = () => { const v = $('shotvideo'); if (v.src) { URL.revokeObjectURL(v.src); v.removeAttribute('src'); v.load(); } v.hidden = true; $('shotcanvas').hidden = false; };
   $('shape').innerHTML = Object.entries(SHAPES).map(([v, [l]]) => `<label><input type="radio" name="shape" value="${v}"${v === shape ? ' checked' : ''}>${l}</label>`).join('');
   const makeShot = async () => {
     const mine = ++turnNo;
+    clearFilm(); $('shotsend').hidden = film || !canSend && !canCopy;
+    $('shotsave').textContent = film ? 'Make Video' : 'Save Image'; $('shotsend').textContent = canSend ? 'Share Image' : 'Copy Image';
     ready = null; $('shotsave').disabled = $('shotsend').disabled = true; $('shotnote').textContent = 'Drawing the sign.';
     try {
       const made = await drawPicture(shape);
       if (mine !== turnNo) return;
       const view = $('shotcanvas'); view.width = made.out.width; view.height = made.out.height; view.getContext('2d').drawImage(made.out, 0, 0);
-      ready = made.blob; $('shotsave').disabled = $('shotsend').disabled = false;
+      $('shotsave').disabled = $('shotsend').disabled = false;
+      if (film) return $('shotnote').textContent = `About ${Math.round(filmPlan(ends()).length)} seconds long, without sound. Making it takes a little longer than that.`;
+      ready = made.blob;
       $('shotnote').textContent = `PNG, ${made.out.width} × ${made.out.height} pixels.`;
     } catch { if (mine === turnNo) $('shotnote').textContent = 'The image could not be drawn. Close this and try again.'; }
   };
-  $('shotopen').onclick = () => { if (preview) stopPreview(); shot.showModal(); makeShot(); };
+  const ends = () => !$('finalerow').hidden && $('finale').checked;
+  const openShot = video => {
+    if (preview) stopPreview();
+    film = video; $('shottitle').textContent = film ? 'Save Video' : 'Save Image';
+    $('shotcanvas').setAttribute('aria-label', film ? 'The sign in the video' : 'The image to save');
+    $('finalerow').hidden = !film || !S.count.on || !(S.count.at > Date.now());
+    shot.showModal(); makeShot();
+  };
+  $('shotopen').onclick = () => openShot(false);
+  $('filmopen').onclick = () => openShot(true);
+  $('finale').onchange = () => makeShot();
+  const roll = async () => {
+    const mine = ++turnNo, hidden = {}, stopped = {};
+    const halt = () => { if (mine !== turnNo) throw stopped; if (document.hidden) throw hidden; };
+    busy = true; $('shotsave').textContent = 'Stop'; $('shotnote').textContent = 'Getting the sign ready. Keep this page in front.';
+    try {
+      const made = await makeFilm(shape, ends(), $('shotcanvas'), halt, p => { $('shotnote').textContent = `Recording, ${Math.round(p * 100)}%. Keep this page in front.`; });
+      if (mine !== turnNo) return;
+      ready = made; const v = $('shotvideo');
+      v.src = URL.createObjectURL(ready); v.hidden = false; $('shotcanvas').hidden = true;
+      if (!calm.matches) v.play().catch(() => {});
+      $('shotsave').textContent = 'Save Video';
+      if (canGive(fileName(), ready.type)) { $('shotsend').hidden = $('shotsend').disabled = false; $('shotsend').textContent = 'Share Video'; }
+      $('shotnote').textContent = `${ready.type === 'video/webm' ? 'WebM' : 'MP4'}, ${$('shotcanvas').width} × ${$('shotcanvas').height} pixels, ${(ready.size / 1e6).toFixed(1)} MB.`;
+    } catch (e) {
+      if (mine !== turnNo) return;
+      await makeShot();
+      if (mine + 1 === turnNo) $('shotnote').textContent = e === hidden ? 'The recording stopped because this page was hidden. Keep it in front and try again.' : 'The video could not be made in this browser. Try another shape or another browser.';
+    } finally { busy = false; }
+  };
   $('shotclose').onclick = () => shot.close();
   shot.addEventListener('click', e => { if (e.target === shot) shot.close(); });
-  shot.addEventListener('close', () => { turnNo++; ready = null; });
+  shot.addEventListener('close', () => { turnNo++; ready = null; clearFilm(); });
   $('shape').addEventListener('change', e => { shape = e.target.value; makeShot(); });
   $('shotsave').onclick = () => {
+    if (film && !ready) return busy ? makeShot() : roll();
     const a = document.createElement('a'), url = URL.createObjectURL(ready);
     a.href = url; a.download = fileName(); a.click();
     setTimeout(() => URL.revokeObjectURL(url), 10000);
@@ -1935,10 +2112,10 @@ function controls() {
   };
   $('shotsend').onclick = async () => {
     try {
-      if (canSend) return await navigator.share({files:[new File([ready], fileName(), {type:'image/png'})]});
+      if (film || canSend) return await navigator.share({files:[new File([ready], fileName(), {type:ready.type})]});
       await navigator.clipboard.write([new ClipboardItem({'image/png':ready})]);
       $('shotnote').textContent = 'Image copied. Paste it into a post or message.';
-    } catch (e) { if (e.name !== 'AbortError') $('shotnote').textContent = 'That did not work in this browser. Click Save Image instead.'; }
+    } catch (e) { if (e.name !== 'AbortError') $('shotnote').textContent = `That did not work in this browser. Click Save ${film ? 'Video' : 'Image'} instead.`; }
   };
 
   const help = $('help'), helpLang = $('helplang');
