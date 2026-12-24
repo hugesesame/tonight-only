@@ -32,6 +32,12 @@ Click **Copy Link** (**Share Link** on a phone) and paste it into a message. Whe
 
 The text and settings are inside the link itself, so anyone who has it can read them. Editing the design later does not change a link you already sent.
 
+## Changing Messages
+
+Click **Add Message** to give a sign up to three messages, such as "Big News" and then "We Are Getting Married". They change in links, full screen, and the output window. Letters are swapped one at a time, and **LED Dot** scrolls sideways.
+
+**Hold Time** sets how long each message stays. Turn off **Start Over After The Last** to stop at the final one. While you edit, the sign stays on the message you are working on. Click **Preview Messages** to watch them once.
+
 ## Countdown
 
 Turn on **Count Down On The Board** and set **Ends At**. The time left appears under your lines, and the last ten seconds fill the board. At zero the sign changes to the words in **Then Show**, such as "Happy New Year".

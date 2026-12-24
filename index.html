@@ -158,6 +158,7 @@ footer .btns{display:grid;grid-template-columns:1fr auto;gap:8px}
 #help .body[lang=ja]{font-size:15px;line-height:1.65}
 #countset .txt+.lab{margin-top:11px}
 #counthint{margin:8px 0 0;color:var(--soft);font-size:14px}
+.files .link[hidden]{display:none}
 .files{display:flex;justify-content:space-between}
 #loadask{width:min(440px,calc(100vw - 48px));padding:22px 24px 20px;border:1px solid var(--rule);border-radius:2px;background:var(--panel);color:var(--ink);font-size:16px;line-height:1.45}
 #loadask::backdrop{background:rgba(8,6,8,.62)}
@@ -258,8 +259,14 @@ html:has(#stage.full){overflow:hidden}
     <section><label class="lab" for="name">Theater Name</label><input class="txt" id="name" maxlength="28" autocomplete="off" spellcheck="false" placeholder="No Name"></section>
     <section><h2>Reader Board</h2>
       <div id="board" class="seg c3" role="radiogroup" aria-label="Reader Board Style"></div>
+      <div id="msgs" class="seg" role="radiogroup" aria-label="Message To Edit" hidden></div>
       <ul id="lines"></ul>
-      <button class="link" id="add">Add Line</button>
+      <div class="files"><button class="link" id="add">Add Line</button><button class="link" id="addmsg">Add Message</button></div>
+      <div id="msgset" hidden>
+        <div class="files"><button class="link" id="preview">Preview Messages</button><button class="link" id="dropmsg">Remove Message</button></div>
+        <div class="range"><label for="hold">Hold Time</label><input type="range" id="hold" style="--steps:10" min="2" max="12" step="1"></div>
+        <label class="check"><input type="checkbox" id="loop">Start Over After The Last</label>
+      </div>
       <div class="range" id="tiltrow"><label for="tilt">Letter Tilt</label><input type="range" id="tilt" style="--steps:10" min="0" max="10" step="1"></div>
     </section>
     <section><h2>Countdown</h2>
@@ -318,6 +325,13 @@ html:has(#stage.full){overflow:hidden}
       <div><dt>Night / Day</dt><dd>Changes the sign, its surroundings, and these controls.</dd></div>
       <div><dt>Lighting Up</dt><dd>The sign goes dark and lights up again when you click <b>Full Screen</b>. Click or press a key to skip ahead. It does not play in the output window, or if your device is set to reduce motion.</dd></div>
     </dl>
+    <h3>Changing Messages</h3>
+    <dl>
+      <div><dt>Add A Message</dt><dd>Click <b>Add Message</b>. A sign holds up to three. Pick <b>Message 1</b>, <b>2</b>, or <b>3</b> to edit it.</dd></div>
+      <div><dt>Where They Change</dt><dd>In links, full screen, and the output window. Here the sign stays on the message you are editing. Click <b>Preview Messages</b> to watch them once.</dd></div>
+      <div><dt>How They Change</dt><dd>Letters come off and go on one at a time. <b>LED Dot</b> scrolls sideways. <b>Hold Time</b> sets how long each message stays, from 2 to 12 seconds.</dd></div>
+      <div><dt>Stop At The Last</dt><dd>Turn off <b>Start Over After The Last</b>. This suits an announcement.</dd></div>
+    </dl>
     <h3>Countdown</h3>
     <dl>
       <div><dt>Start One</dt><dd>Turn on <b>Count Down On The Board</b> and set <b>Ends At</b>. The time left appears under your lines.</dd></div>
@@ -370,6 +384,13 @@ html:has(#stage.full){overflow:hidden}
       <div><dt>Night / Day</dt><dd>看板、背景、操作画面の昼夜を切り替えます。</dd></div>
       <div><dt>点灯の演出</dt><dd><b>Full Screen</b> をクリックすると、一度暗くなってから順に点灯します。クリックかキー操作で飛ばせます。出力ウィンドウと、「視差効果を減らす」を設定した端末では再生しません。</dd></div>
     </dl>
+    <h3>文言の入れ替え</h3>
+    <dl>
+      <div><dt>文言を足す</dt><dd><b>Add Message</b> をクリックします。最大 3 枚です。<b>Message 1</b>〜<b>3</b> で、編集する文言を選びます。</dd></div>
+      <div><dt>入れ替わる場面</dt><dd>リンク、フルスクリーン、出力ウィンドウで入れ替わります。この画面では、編集中の文言が出たままです。<b>Preview Messages</b> で一通り確認できます。</dd></div>
+      <div><dt>入れ替わり方</dt><dd>文字が 1 枚ずつ外れ、次の文字が 1 枚ずつ入ります。<b>LED Dot</b> は横に流れます。<b>Hold Time</b> で、1 枚を見せる長さを 2〜12 秒で選べます。</dd></div>
+      <div><dt>最後で止める</dt><dd><b>Start Over After The Last</b> をオフにします。重大発表などに向いています。</dd></div>
+    </dl>
     <h3>カウントダウン</h3>
     <dl>
       <div><dt>始める</dt><dd><b>Count Down On The Board</b> をオンにして、<b>Ends At</b> に終わる日時を入れます。残り時間が文言の下に出ます。</dd></div>
@@ -416,15 +437,19 @@ const OPTIONS = {
   backdrop: {street:'Street', plain:'Plain'}
 };
 const COLORS = {warm:['#ffc864'], ivory:['#ffeccb'], amber:['#ff9626'], red:['#ff4433'], multi:['#ffc864','#ff4a3c','#4fd98a','#55a8ff']};
-const RANGES = {tilt:[0,10], speed:[1,10], bright:[2,10]};
-const MAX_LINES = 6, KEY = 'tonight-only';
+const RANGES = {tilt:[0,10], speed:[1,10], bright:[2,10], hold:[2,12]};
+const MAX_LINES = 6, MAX_MSGS = 3, KEY = 'tonight-only';
 const defaults = () => ({
   name:'Starlight', frame:'palace', board:'letter',
   lines:[{t:'Tonight Only',red:true},{t:'The Midnight Matinee',red:false},{t:'Doors Open At 7',red:false}],
   tilt:4, pattern:'chase', speed:5, bright:8, color:'warm', mode:'night', backdrop:'street',
   bulbs:{palace:true, deco:true, stream:true, drivein:true, arthouse:false},
-  count:{on:false, at:null, done:'Happy New Year'}
+  count:{on:false, at:null, done:'Happy New Year'},
+  more:[], hold:5, loop:true
 });
+/* lines is the first message. more holds the second and third. */
+const pages = s => [s.lines, ...s.more];
+const hasText = lines => lines.some(l => l.t.trim());
 /* Same design as samples/xmas-party.json. */
 const XMAS = {
   name:'Merry Christmas', frame:'palace', board:'letter',
@@ -438,8 +463,11 @@ function clean(o) {
   if (typeof o.name === 'string') s.name = o.name.slice(0, 28);
   for (const k in OPTIONS) if (Object.hasOwn(OPTIONS[k], o[k])) s[k] = o[k];
   for (const k in RANGES) if (Number.isFinite(o[k])) s[k] = Math.min(RANGES[k][1], Math.max(RANGES[k][0], o[k]));
-  if (Array.isArray(o.lines) && o.lines.length)
-    s.lines = o.lines.slice(0, MAX_LINES).map(l => ({t:String(l?.t ?? '').slice(0, 40), red:!!l?.red}));
+  const rows = a => a.slice(0, MAX_LINES).map(l => ({t:String(l?.t ?? '').slice(0, 40), red:!!l?.red}));
+  const full = a => Array.isArray(a) && a.length > 0;
+  if (full(o.lines)) s.lines = rows(o.lines);
+  if (Array.isArray(o.more)) s.more = o.more.filter(full).slice(0, MAX_MSGS - 1).map(rows);
+  if (typeof o.loop === 'boolean') s.loop = o.loop;
   for (const k in s.bulbs) if (typeof o.bulbs?.[k] === 'boolean') s.bulbs[k] = o.bulbs[k];
   const c = o.count;
   if (Number.isFinite(c?.at)) { s.count.at = Math.min(4e12, Math.max(0, c.at)); s.count.on = c.on === true; }
@@ -450,9 +478,11 @@ function load() { try { return clean(JSON.parse(localStorage.getItem(KEY))); } c
 /* A shared sign travels in the part of the address after #, which browsers do not send to the server. */
 const HOME = 'https://hugesesame.github.io/tonight-only/';
 function makeLink(s) {
-  const data = [1, s.name, s.frame, s.board, s.lines.map(l => [l.t, +l.red]), s.tilt, s.pattern, s.speed, s.bright, s.color, s.mode, s.backdrop,
+  const pack = lines => lines.map(l => [l.t, +l.red]);
+  const data = [1, s.name, s.frame, s.board, pack(s.lines), s.tilt, s.pattern, s.speed, s.bright, s.color, s.mode, s.backdrop,
     Object.keys(FRAMES).map(k => +s.bulbs[k]).join('')];
-  if (s.count.on) data.push([Math.round(s.count.at / 1000), s.count.done]);
+  if (s.count.on || s.more.length) data.push(s.count.on ? [Math.round(s.count.at / 1000), s.count.done] : 0);
+  if (s.more.length) data.push([s.hold, +s.loop, ...s.more.map(pack)]);
   const code = btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(data)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
   return (location.protocol === 'file:' ? HOME : location.origin + location.pathname) + '#d=' + code;
 }
@@ -462,8 +492,9 @@ function readLink() {
     const raw = atob(location.hash.slice(3, 8000).replace(/-/g, '+').replace(/_/g, '/'));
     const d = JSON.parse(new TextDecoder('utf-8', {fatal:true}).decode(Uint8Array.from(raw, c => c.charCodeAt(0))));
     if (d[0] !== 1 || !Array.isArray(d[4])) return null;
-    const [, name, frame, board, lines, tilt, pattern, speed, bright, color, mode, backdrop, on, count] = d;
-    return clean({name, frame, board, lines:lines.map(l => ({t:l[0], red:l[1]})), tilt, pattern, speed, bright, color, mode, backdrop,
+    const [, name, frame, board, lines, tilt, pattern, speed, bright, color, mode, backdrop, on, count, extra] = d;
+    const unpack = a => a.map(l => ({t:l[0], red:l[1]})), [hold, loop, ...more] = Array.isArray(extra) ? extra : [];
+    return clean({name, frame, board, lines:unpack(lines), more:more.map(unpack), hold, loop:loop !== 0, tilt, pattern, speed, bright, color, mode, backdrop,
       bulbs:Object.fromEntries(Object.keys(FRAMES).map((k, i) => [k, String(on)[i] === '1'])),
       count:Array.isArray(count) ? {on:true, at:count[0] * 1000, done:count[1]} : null});
   } catch { return null; }
@@ -688,13 +719,27 @@ function clockText(n) {
   if (n < 3600) return `${m}:${two(n % 60)}`;
   return (d ? `${d} ${d > 1 ? 'Days' : 'Day'} ` : '') + `${d ? two(h) : h}:${two(m)}:${two(n % 60)}`;
 }
-/* The design as the board shows it now: the time under the lines, the last ten seconds alone, then the ending. */
-function current(s) {
-  if (!s.count.on) return s;
-  const n = Math.ceil((s.count.at - Date.now()) / 1000);
-  if (n <= 0) return s.count.done.trim() ? {...s, lines:[{t:s.count.done, red:true, clock:true}]} : s;
-  const time = {t:clockText(n), red:true, clock:true, say:'Countdown to ' + new Date(s.count.at).toLocaleString('en-US', {dateStyle:'long', timeStyle:'short'})};
-  return {...s, lines:n <= 10 ? [time] : [...s.lines.some(l => l.t.trim()) ? s.lines : [], time]};
+/* The last ten seconds and the ending take the whole board, whatever the messages say. */
+const left = s => s.count.on ? Math.ceil((s.count.at - Date.now()) / 1000) : Infinity;
+const alone = s => { const n = left(s); return n <= 0 ? !!s.count.done.trim() : n <= 10; };
+/* The design as the board shows it now, with message k on it. */
+let page = 0;
+function current(s, k = page) {
+  const n = left(s), all = pages(s), lines = all[k] || s.lines;
+  if (alone(s) && n <= 0) return {...s, lines:[{t:s.count.done, red:true, clock:true}]};
+  const time = n > 0 && n < Infinity && {t:clockText(n), red:true, clock:true, say:'Countdown to ' + new Date(s.count.at).toLocaleString('en-US', {dateStyle:'long', timeStyle:'short'})};
+  if (alone(s)) return {...s, lines:[time]};
+  const v = {...s, lines};
+  if (time) {
+    /* Blank rows keep the time in one place while messages of different lengths pass above it. */
+    const rows = Math.max(...all.map(m => hasText(m) ? m.length : 0));
+    v.lines = hasText(lines) ? [...lines] : [];
+    while (v.lines.length < rows) v.lines.push({t:'', red:false});
+    v.lines.push(time);
+  }
+  /* One dot size for every message, so they can slide past each other. */
+  if (s.more.length) v.grid = {rows:Math.max(...all.map(m => m.length)) + (time ? 1 : 0), cols:Math.max(...all.flat().map(l => ledText(l.t).length))};
+  return v;
 }
 let face = {t:'', rows:0};
 /* Each second swaps only the row with the time. A change of length lays out the whole board again. */
@@ -719,10 +764,11 @@ function ledText(t) {
 }
 function board(p, s, [x, y, w, h], night) {
   const n = s.lines.length, rowH = h / n;
-  let out = '';
+  /* Words sit in data-face, which changes with the message. The time sits outside it. */
+  let out = '', words = '', time = '';
   if (s.board === 'led') {
-    const longest = Math.max(1, ...s.lines.map(l => ledText(l.t).length));
-    const pitch = Math.min(h / (n * 9 + 1), w / (longest * 6 + 3), 14);
+    const longest = Math.max(1, s.grid?.cols || 0, ...s.lines.map(l => ledText(l.t).length));
+    const pitch = Math.min(h / (Math.max(n, s.grid?.rows || 0) * 9 + 1), w / (longest * 6 + 3), 14);
     const cols = Math.floor(w / pitch), rows = Math.floor(h / pitch);
     const ox = x + (w - cols * pitch) / 2, oy = y + (h - rows * pitch) / 2;
     out += `<defs><pattern id="${p}dots" x="${ox}" y="${oy}" width="${pitch}" height="${pitch}" patternUnits="userSpaceOnUse"><circle cx="${pitch / 2}" cy="${pitch / 2}" r="${pitch * .36}" fill="${night ? '#2a201c' : '#38302c'}"/></pattern></defs>
@@ -738,8 +784,11 @@ function board(p, s, [x, y, w, h], night) {
       });
       if (!d) return;
       const col = l.red ? '#ff4030' : '#ffab2e';
-      out += `<g${l.clock ? ' data-clock' : ''}><path d="${d}" stroke="${col}" stroke-width="${pitch * 1.3}" stroke-linecap="round" opacity="${night ? .5 : .2}" filter="url(#${p}g8)"/><path d="${d}" stroke="${col}" stroke-width="${pitch * .84}" stroke-linecap="round"/></g>`;
+      const g = `<path d="${d}" stroke="${col}" stroke-width="${pitch * 1.3}" stroke-linecap="round" opacity="${night ? .5 : .2}" filter="url(#${p}g8)"/><path d="${d}" stroke="${col}" stroke-width="${pitch * .84}" stroke-linecap="round"/>`;
+      if (l.clock) time += `<g data-clock>${g}</g>`; else words += g;
     });
+    out += `<clipPath id="${p}clip"><rect x="${ox}" y="${y}" width="${cols * pitch}" height="${h}"/></clipPath>`;
+    out += `<g data-slot data-pitch="${pitch}" data-cols="${cols}"><g data-face>${words}</g></g>${time}`;
   } else {
     const felt = s.board === 'felt';
     const font = felt ? '600 $px "Jost"' : '400 $px "Bebas Neue"';
@@ -775,8 +824,10 @@ function board(p, s, [x, y, w, h], night) {
         cx += a;
       });
       const common = `font-family="${fam}" font-weight="${felt ? 600 : 400}" font-size="${f1(size)}" text-anchor="middle"`;
-      out += `<g${l.clock ? ' data-clock' : ''}><g ${common} fill="#000" opacity="${felt ? .8 : .2}" transform="translate(${felt ? '1.5 3' : '2.5 3'})">${g}</g><g ${common} fill="${fill}">${g}</g></g>`;
+      const both = `<g ${common} fill="#000" opacity="${felt ? .8 : .2}" transform="translate(${felt ? '1.5 3' : '2.5 3'})">${g}</g><g ${common} fill="${fill}">${g}</g>`;
+      if (l.clock) time += `<g data-clock>${both}</g>`; else words += `<g>${both}</g>`;
     });
+    out += `<g data-face>${words}</g>${time}`;
     if (felt && night) out += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#ffb95e" opacity=".07"/>`;
   }
   out += `<path d="M${x} ${y + h}V${y}H${x + w}" fill="none" stroke="#000" stroke-opacity=".4" stroke-width="5"/>`;
@@ -857,6 +908,7 @@ function shade(t, k, ox, oy) {
 function paint(now) {
   requestAnimationFrame(paint);
   tick();
+  turn(now);
   const dt = Math.min(.1, (now - last) / 1000); last = now;
   const t = Date.now() / 1000, ease = 1 - Math.exp(-dt / .055);
   let lt = 0;
@@ -902,17 +954,77 @@ function render() {
   stage.prepend(box.firstElementChild);
   if (r.bulbs.length !== bulbs.length) levels = [];
   bulbs = r.bulbs; opening = r.board; dirty = true;
-  face = {t:v.lines.at(-1).t, rows:v.lines.length};
-  if (!isOutput) { countHint(); clearTimeout(thumbTimer); thumbTimer = setTimeout(thumbs, 120); }
+  face = {t:v.lines.at(-1).t, rows:v.lines.length}; dressed = '';
+  if (!isOutput) { countHint(); if (!playing()) { clearTimeout(thumbTimer); thumbTimer = setTimeout(thumbs, 120); } }
 }
 function thumbs() {
-  for (const k in FRAMES) $('t-' + k).innerHTML = sign('t' + k, {...current(S), frame:k}, true).svg;
+  for (const k in FRAMES) $('t-' + k).innerHTML = sign('t' + k, {...current(S, edit), frame:k}, true).svg;
+}
+
+/* ---------- Messages ---------- */
+/* The editor holds still on the message being edited. Links, full screen, the output window, and the preview play them all.
+   Changeable letters come off one by one, then the next ones go on. LED dots scroll. */
+const SWAP = 2, OFF_END = .38, ON_START = .45;
+let edit = 0, preview = false, playFrom = null, dressed = '';
+const calm = matchMedia('(prefers-reduced-motion:reduce)');
+const playing = () => S.more.length > 0 && (isOutput || preview || isFull() || document.documentElement.classList.contains('card'));
+function stopPreview() { preview = false; playFrom = null; if (!isOutput) $('preview').textContent = 'Preview Messages'; }
+function turn(now) {
+  let next = edit, from = null, u = 0;
+  if (playing()) {
+    const list = pages(S).flatMap((m, i) => hasText(m) ? [i] : []);
+    next = list[0] ?? 0;
+    if (lighting || list.length < 2 || alone(S)) playFrom = null;
+    else {
+      const swap = calm.matches ? 0 : SWAP, t = (now - (playFrom ??= now)) / 1000, k = Math.floor(t / (S.hold + swap)), n = list.length;
+      if (preview && t >= n * S.hold + (n - 1) * swap) { stopPreview(); next = edit; }
+      else if (!S.loop && k >= n - 1) next = list[n - 1];
+      else {
+        const a = list[k % n], b = list[(k + 1) % n];
+        next = a; u = swap ? (t - k * (S.hold + swap) - S.hold) / swap : 0;
+        if (u > 0) { from = a; if (S.board === 'led' || u >= OFF_END) next = b; }
+      }
+    }
+  } else playFrom = null;
+  if (next !== page) { page = next; render(); }
+  dress(from, u);
+}
+/* Puts the board part way through a change. It depends only on the time, so a redraw in the middle is safe. */
+function dress(from, u) {
+  const face = stage.querySelector(':scope>svg [data-face]');
+  if (!face) return;
+  if (S.board === 'led') {
+    const slot = face.parentNode, cols = +slot.dataset.cols, step = from === null ? '' : 'led' + Math.round(u * cols);
+    if (step === dressed) return;
+    dressed = step;
+    let old = slot.querySelector('[data-old]');
+    if (!step) { old?.remove(); face.removeAttribute('transform'); slot.removeAttribute('clip-path'); return; }
+    if (!old) {
+      const box = document.createElement('div');
+      box.innerHTML = `<svg>${board('m', current(S, from), opening, S.mode === 'night')}</svg>`;
+      old = box.querySelector('[data-face]'); old.removeAttribute('data-face'); old.setAttribute('data-old', '');
+      slot.prepend(old); slot.setAttribute('clip-path', 'url(#mclip)');
+    }
+    const at = Math.round(u * cols) * slot.dataset.pitch;
+    old.setAttribute('transform', `translate(${f1(-at)} 0)`);
+    face.setAttribute('transform', `translate(${f1(cols * slot.dataset.pitch - at)} 0)`);
+    return;
+  }
+  /* Each letter is drawn twice, once as its shadow. */
+  const letters = [...face.children].flatMap(g => [...g.children[0].children].map((c, i) => [c, g.children[1].children[i]]));
+  const off = u < OFF_END, share = from === null ? 1 : off ? u / OFF_END : Math.max(0, (u - ON_START) / (1 - ON_START));
+  const count = Math.ceil(share * letters.length), step = from === null ? '' : (off ? 'off' : 'on') + count;
+  if (step === dressed) return;
+  dressed = step;
+  letters.forEach((pair, i) => { const hide = step && (off ? i < count : i >= count); pair.forEach(el => hide ? el.setAttribute('visibility', 'hidden') : el.removeAttribute('visibility')); });
 }
 
 /* ---------- Linking The Two Windows ---------- */
 let outWin = null;
 const channel = 'BroadcastChannel' in window ? new BroadcastChannel(KEY) : null;
 function commit() {
+  if (preview) stopPreview();
+  if (!playing()) page = edit;
   render();
   try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {}
   channel?.postMessage(S);
@@ -951,6 +1063,7 @@ stage.addEventListener('pointermove', wake);
 stage.addEventListener('pointerdown', wake);
 function fullChanged() {
   wake();
+  playFrom = null;
   if (lighting) { if (isFull()) lighting.hold = false; else endLightUp(); }
   if (isFull()) { $('hint')?.classList.add('gone'); keepAwake(); }
   else if (!isOutput) lock?.release();
@@ -980,7 +1093,7 @@ function controls() {
     const c = COLORS[v], bg = c.length > 1 ? `conic-gradient(${c.map((q, i) => `${q} ${i * 25}% ${i * 25 + 25}%`).join(',')})` : c[0];
     return `<label title="${l}" style="background:${bg}"><input type="radio" name="color" value="${v}" aria-label="${l}"></label>`; }).join('');
   $('frames').insertAdjacentHTML('beforeend', Object.entries(FRAMES).map(([v, l]) => `<label><input type="radio" name="frame" value="${v}"><span class="thumb" id="t-${v}"></span><span class="cap">${l}</span></label>`).join(''));
-  document.addEventListener('change', e => { if (e.target.type === 'radio') change(e.target.name, e.target.value); });
+  document.addEventListener('change', e => { if (e.target.name in OPTIONS) change(e.target.name, e.target.value); });
   for (const k in RANGES) $(k).addEventListener('input', e => { S[k] = +e.target.value; commit(); });
   $('name').addEventListener('input', e => { S.name = e.target.value; commit(); });
   $('bulbs').addEventListener('change', e => { S.bulbs[S.frame] = e.target.checked; commit(); syncControls(); });
@@ -995,16 +1108,16 @@ function controls() {
   $('countat').addEventListener('blur', syncControls);
   $('countdone').addEventListener('input', e => { S.count.done = e.target.value; commit(); });
 
-  const list = $('lines');
+  const list = $('lines'), lines = () => pages(S)[edit];
   const focusLine = i => { const el = list.children[i]?.querySelector('input'); if (el) { el.focus(); el.select(); } };
-  const addLine = at => { if (S.lines.length >= MAX_LINES) return; S.lines.splice(at, 0, {t:'', red:false}); commit(); syncLines(); focusLine(at); };
-  const dropLine = i => { if (S.lines.length < 2) return; S.lines.splice(i, 1); commit(); syncLines(); focusLine(Math.max(0, i - 1)); };
-  list.addEventListener('input', e => { const i = +e.target.dataset.i; S.lines[i].t = e.target.value; commit(); });
+  const addLine = at => { if (lines().length >= MAX_LINES) return; lines().splice(at, 0, {t:'', red:false}); commit(); syncLines(); focusLine(at); };
+  const dropLine = i => { if (lines().length < 2) return; lines().splice(i, 1); commit(); syncLines(); focusLine(Math.max(0, i - 1)); };
+  list.addEventListener('input', e => { const i = +e.target.dataset.i; lines()[i].t = e.target.value; commit(); });
   list.addEventListener('keydown', e => {
     if (e.target.tagName !== 'INPUT' || e.isComposing) return;
     const i = +e.target.dataset.i;
-    if (e.key === 'Enter') { e.preventDefault(); !e.shiftKey && i + 1 < S.lines.length ? focusLine(i + 1) : addLine(i + 1); }
-    if (e.key === 'Backspace' && !e.target.value && S.lines.length > 1) { e.preventDefault(); dropLine(i); }
+    if (e.key === 'Enter') { e.preventDefault(); !e.shiftKey && i + 1 < lines().length ? focusLine(i + 1) : addLine(i + 1); }
+    if (e.key === 'Backspace' && !e.target.value && lines().length > 1) { e.preventDefault(); dropLine(i); }
     if (e.key === 'ArrowDown') focusLine(i + 1);
     if (e.key === 'ArrowUp') focusLine(i - 1);
   });
@@ -1013,15 +1126,33 @@ function controls() {
     const i = +b.dataset.i;
     if (b.dataset.act === 'drop') return dropLine(i);
     if (b.dataset.act === 'insert') return addLine(i);
-    S.lines[i].red = !S.lines[i].red; commit();
-    b.setAttribute('aria-pressed', S.lines[i].red); b.parentNode.querySelector('input').classList.toggle('red', S.lines[i].red);
+    lines()[i].red = !lines()[i].red; commit();
+    b.setAttribute('aria-pressed', lines()[i].red); b.parentNode.querySelector('input').classList.toggle('red', lines()[i].red);
   });
-  $('add').onclick = () => addLine(S.lines.length);
-  stage.addEventListener('click', e => { const r = e.target.closest?.('[data-row]'); if (r && !isFull()) r.dataset.row === 'clock' ? $(S.count.at > Date.now() ? 'countat' : 'countdone').focus() : focusLine(+r.dataset.row); });
+  $('add').onclick = () => addLine(lines().length);
+  /* Radio buttons pick the message to edit. */
+  $('msgs').addEventListener('change', e => { edit = +e.target.value; if (preview) stopPreview(); syncLines(); });
+  $('addmsg').onclick = () => {
+    if (S.more.length >= MAX_MSGS - 1) return;
+    S.more.push([{t:'', red:false}]); edit = S.more.length;
+    commit(); syncControls(); syncLines(); focusLine(0);
+  };
+  $('dropmsg').onclick = () => {
+    const all = pages(S); all.splice(edit, 1); [S.lines, ...S.more] = all;
+    edit = Math.min(edit, S.more.length);
+    commit(); syncControls(); syncLines(); (S.more.length ? $('msgs').querySelector(':checked') : $('addmsg')).focus();
+  };
+  $('loop').addEventListener('change', e => { S.loop = e.target.checked; commit(); });
+  $('preview').onclick = () => {
+    if (preview) { stopPreview(); return; }
+    if (pages(S).filter(hasText).length < 2) return note('Write at least two messages to preview the change.');
+    preview = true; playFrom = null; $('preview').textContent = 'Stop Preview';
+  };
+  stage.addEventListener('click', e => { const r = e.target.closest?.('[data-row]'); if (preview) stopPreview(); if (r && !isFull()) r.dataset.row === 'clock' ? $(S.count.at > Date.now() ? 'countat' : 'countdone').focus() : focusLine(+r.dataset.row); });
 
   let before = null;
   $('reset').onclick = () => {
-    if (before) { S = before; before = null; } else { before = structuredClone(S); S = {...defaults(), mode:S.mode}; }
+    if (before) { S = before; before = null; } else { edit = 0; before = structuredClone(S); S = {...defaults(), mode:S.mode}; }
     $('reset').textContent = before ? 'Undo Reset' : 'Reset Design';
     commit(); syncControls(); syncLines();
   };
@@ -1098,7 +1229,7 @@ function controls() {
   $('loadyes').onclick = () => {
     const {name, design} = incoming;
     ask.close(); leaveCard();
-    S = design; before = null; $('reset').textContent = 'Reset Design';
+    S = design; edit = 0; before = null; $('reset').textContent = 'Reset Design';
     commit(); syncControls(); syncLines();
     note(`Loaded ${name}.`);
   };
@@ -1128,11 +1259,17 @@ function controls() {
 const cross = '<svg width="12" height="12" viewBox="0 0 12 12" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M1 1l10 10M11 1L1 11"/></svg>';
 const plus = '<svg width="11" height="11" viewBox="0 0 11 11" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5.5 0v11M0 5.5h11"/></svg>';
 function syncLines() {
-  $('lines').innerHTML = S.lines.map((l, i) => `<li><button class="ins" data-i="${i}" data-act="insert" aria-label="Insert Line Above Line ${i + 1}" title="Insert Line Here"${S.lines.length >= MAX_LINES ? ' disabled' : ''}>${plus}</button><input class="txt${l.red ? ' red' : ''}" data-i="${i}" maxlength="40" autocomplete="off" spellcheck="false" aria-label="Line ${i + 1}" placeholder="Empty Line" value="${esc(l.t)}">
+  edit = Math.min(edit, S.more.length);
+  const many = S.more.length > 0, now = pages(S)[edit];
+  $('msgs').hidden = $('msgset').hidden = !many;
+  $('msgs').style.gridTemplateColumns = `repeat(${S.more.length + 1},1fr)`;
+  $('msgs').innerHTML = many ? pages(S).map((_, i) => `<label><input type="radio" name="msg" value="${i}"${i === edit ? ' checked' : ''}>Message ${i + 1}</label>`).join('') : '';
+  $('addmsg').hidden = S.more.length >= MAX_MSGS - 1;
+  $('lines').innerHTML = now.map((l, i) => `<li><button class="ins" data-i="${i}" data-act="insert" aria-label="Insert Line Above Line ${i + 1}" title="Insert Line Here"${now.length >= MAX_LINES ? ' disabled' : ''}>${plus}</button><input class="txt${l.red ? ' red' : ''}" data-i="${i}" maxlength="40" autocomplete="off" spellcheck="false" aria-label="Line ${i + 1}" placeholder="Empty Line" value="${esc(l.t)}">
     <button class="ico redkey" data-i="${i}" aria-pressed="${l.red}" aria-label="Red Letters On Line ${i + 1}" title="Red Letters">A</button>
-    <button class="ico" data-i="${i}" data-act="drop" aria-label="Remove Line ${i + 1}" title="Remove Line"${S.lines.length < 2 ? ' disabled' : ''}>${cross}</button></li>`).join('');
-  $('add').disabled = S.lines.length >= MAX_LINES;
-  $('add').textContent = S.lines.length >= MAX_LINES ? 'Six Lines Maximum' : 'Add Line';
+    <button class="ico" data-i="${i}" data-act="drop" aria-label="Remove Line ${i + 1}" title="Remove Line"${now.length < 2 ? ' disabled' : ''}>${cross}</button></li>`).join('');
+  $('add').disabled = now.length >= MAX_LINES;
+  $('add').textContent = now.length >= MAX_LINES ? 'Six Lines Maximum' : 'Add Line';
 }
 function syncControls() {
   for (const k in OPTIONS) { const el = document.querySelector(`input[name="${k}"][value="${S[k]}"]`); if (el) el.checked = true; }
@@ -1141,6 +1278,7 @@ function syncControls() {
   $('counton').checked = S.count.on; $('countset').hidden = !S.count.on;
   if (S.count.at !== null) $('countat').value = new Date(S.count.at - new Date(S.count.at).getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
   if ($('countdone').value !== S.count.done) $('countdone').value = S.count.done;
+  $('loop').checked = S.loop;
   $('bulbs').checked = S.bulbs[S.frame];
   $('speed').disabled = S.pattern === 'off' || S.pattern === 'steady';
   $('bright').disabled = S.pattern === 'off';
