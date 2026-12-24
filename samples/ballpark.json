@@ -1,0 +1,22 @@
+{
+  "app": "tonight-only",
+  "version": 1,
+  "design": {
+    "name": "Game Night",
+    "frame": "ballpark",
+    "board": "letter",
+    "lines": [
+      { "t": "Guests / 0 2 0 1 0 0 3 / 6 9 1", "red": false },
+      { "t": "Home / 1 0 0 4 0 2 / 7 11 0", "red": false },
+      { "t": "Saturday At 6", "red": true }
+    ],
+    "tilt": 3,
+    "pattern": "chase",
+    "speed": 4,
+    "bright": 8,
+    "color": "warm",
+    "mode": "night",
+    "backdrop": "street",
+    "weather": "clear"
+  }
+}

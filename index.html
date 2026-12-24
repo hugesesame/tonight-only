@@ -279,10 +279,10 @@ html:has(#stage.full){overflow:hidden}
     <section><label class="lab" for="name">Theater Name</label><input class="txt" id="name" maxlength="28" autocomplete="off" spellcheck="false" placeholder="No Name"></section>
     <section><h2>Reader Board</h2>
       <div id="board" class="seg c3" role="radiogroup" aria-label="Reader Board Style" aria-describedby="boardwhy"></div>
-      <p class="tip" id="boardwhy" hidden>Airport uses its own board. Your choice returns with the other frames.</p>
+      <p class="tip" id="boardwhy" hidden></p>
       <div id="msgs" class="seg" role="radiogroup" aria-label="Message To Edit" hidden></div>
       <ul id="lines"></ul>
-      <p class="tip" id="splithint" hidden>Type / with a space on each side to fill the columns: 19:00 / Paris / A12 / On Time</p>
+      <p class="tip" id="splithint" hidden></p>
       <div class="files"><button class="link" id="add">Add Line</button><button class="link" id="addmsg">Add Message</button></div>
       <div id="msgset" hidden>
         <div class="files"><button class="link" id="preview">Preview Messages</button><button class="link" id="dropmsg">Remove Message</button></div>
@@ -313,6 +313,7 @@ html:has(#stage.full){overflow:hidden}
       <div class="files"><button class="link" id="save">Save Design</button><button class="link" id="load">Load Design</button><button class="link" id="reset">Reset Design</button></div>
       <div class="files"><button class="link" id="share">Copy Link</button><button class="link" id="shotopen" aria-haspopup="dialog">Save Image</button></div>
       <div class="files"><button class="link" id="xmas">Load Christmas Sample</button><button class="link" id="airport">Load Airport Sample</button></div>
+      <div class="files"><button class="link" id="ballpark">Load Ballpark Sample</button></div>
       <input type="file" id="file" accept=".json,application/json" hidden></section>
   </div>
   <footer><div class="btns"><button class="btn main" id="open">Open Output Window</button><button class="btn" id="full">Full Screen</button></div>
@@ -364,6 +365,13 @@ html:has(#stage.full){overflow:hidden}
       <div><dt>Status Color</dt><dd>Click <b>A</b> beside a line to make its status stand out.</dd></div>
       <div><dt>Clock</dt><dd>The corner shows the time where the sign is being viewed.</dd></div>
       <div><dt>Settings Not Used</dt><dd>Reader board styles, letter tilt, and lights are turned off here. They return when you pick another frame.</dd></div>
+    </dl>
+    <h3>Ballpark</h3>
+    <dl>
+      <div><dt>A Score</dt><dd>Type <b>/</b> with a space on each side, then the number: <b>Emma Turns / 30</b>.</dd></div>
+      <div><dt>A Full Game</dt><dd>Type the team, the innings, then runs, hits, and errors: <b>Home / 1 0 4 / 5 8 0</b>. Put a space between numbers. The headings appear by themselves.</dd></div>
+      <div><dt>Messages</dt><dd>A line without <b>/</b> is hung letter by letter. Click <b>A</b> beside a line for red plates.</dd></div>
+      <div><dt>Settings</dt><dd>Reader board styles are not used here. Lights and letter tilt are.</dd></div>
     </dl>
     <h3>Changing Messages</h3>
     <dl>
@@ -441,6 +449,13 @@ html:has(#stage.full){overflow:hidden}
       <div><dt>時計</dt><dd>右上に、看板を見ている場所の今の時刻が出ます。</dd></div>
       <div><dt>使わない設定</dt><dd>文字板の種類、文字の傾き、電飾は選べません。ほかの外枠に戻すと、前の設定に戻ります。</dd></div>
     </dl>
+    <h3>Ballpark（野球場）</h3>
+    <dl>
+      <div><dt>点数を出す</dt><dd>前後に空白を入れた <b>/</b> の後に、数字を書きます。例: <b>Emma Turns / 30</b></dd></div>
+      <div><dt>試合の得点表</dt><dd>チーム名、各回の点、R・H・E（得点、安打、失策）の順に書きます。例: <b>Home / 1 0 4 / 5 8 0</b>。数字の間は空白で区切ります。見出しは自動で出ます。</dd></div>
+      <div><dt>普通の文</dt><dd><b>/</b> のない行は、1 文字ずつ札で出ます。行の横の <b>A</b> をクリックすると、赤い札になります。</dd></div>
+      <div><dt>使える設定</dt><dd>文字板の種類は選べません。電飾と文字の傾きは使えます。</dd></div>
+    </dl>
     <h3>文言の入れ替え</h3>
     <dl>
       <div><dt>文言を足す</dt><dd><b>Add Message</b> をクリックします。最大 3 枚です。<b>Message 1</b>〜<b>3</b> で、編集する文言を選びます。</dd></div>
@@ -495,7 +510,7 @@ if (isOutput) { document.documentElement.classList.add('output'); document.title
 const $ = id => document.getElementById(id);
 
 /* ---------- State ---------- */
-const FRAMES = {palace:'Movie Palace', deco:'Art Deco', stream:'Streamline', drivein:'Drive-In', arthouse:'Art House', airport:'Airport'};
+const FRAMES = {palace:'Movie Palace', deco:'Art Deco', stream:'Streamline', drivein:'Drive-In', arthouse:'Art House', airport:'Airport', ballpark:'Ballpark'};
 const OPTIONS = {
   frame: FRAMES,
   board: {letter:'Changeable', felt:'Black Felt', led:'LED Dot'},
@@ -512,7 +527,7 @@ const defaults = () => ({
   name:'Starlight', frame:'palace', board:'letter',
   lines:[{t:'Tonight Only',red:true},{t:'The Midnight Matinee',red:false},{t:'Doors Open At 7',red:false}],
   tilt:4, pattern:'chase', speed:5, bright:8, color:'warm', mode:'night', backdrop:'street', weather:'clear',
-  bulbs:{palace:true, deco:true, stream:true, drivein:true, arthouse:false, airport:false},
+  bulbs:{palace:true, deco:true, stream:true, drivein:true, arthouse:false, airport:false, ballpark:true},
   count:{on:false, at:null, done:'Happy New Year', fire:true},
   more:[], hold:5, loop:true
 });
@@ -532,9 +547,19 @@ const AIRPORT = {
   lines:[{t:'17:30 / Office / 1F / Closed',red:false},{t:'18:15 / Dinner With Everyone / A12 / On Time',red:false},{t:'20:00 / Karaoke / B7 / Boarding',red:true},{t:'22:45 / One More Drink / C3 / Delayed',red:true},{t:'23:50 / Last Train Home / 2 / On Time',red:false}],
   mode:'night', backdrop:'street', weather:'clear'
 };
-/* The Airport frame has its own board and no bulbs. The chosen board and bulbs stay stored for the other frames. */
+/* Same design as samples/ballpark.json. */
+const BALLPARK = {
+  name:'Game Night', frame:'ballpark', board:'letter',
+  lines:[{t:'Guests / 0 2 0 1 0 0 3 / 6 9 1',red:false},{t:'Home / 1 0 0 4 0 2 / 7 11 0',red:false},{t:'Saturday At 6',red:true}],
+  tilt:3, pattern:'chase', speed:4, bright:8, color:'warm', mode:'night', backdrop:'street', weather:'clear'
+};
+/* Airport and Ballpark have their own boards. Airport has no bulbs. The chosen board and bulbs stay stored for the other frames. */
+const OWN = {
+  airport:{board:'flights', hint:'Type / with a space on each side to fill the columns: 19:00 / Paris / A12 / On Time'},
+  ballpark:{board:'score', hint:'Type / before a score: Emma Turns / 30. For innings, then runs, hits, and errors: Home / 1 0 4 / 5 8 0'}
+};
 const isAirport = s => s.frame === 'airport';
-const boardOf = s => isAirport(s) ? 'flights' : s.board;
+const boardOf = s => OWN[s.frame]?.board || s.board;
 function clean(o) {
   const s = defaults();
   if (!o || typeof o !== 'object') return s;
@@ -782,6 +807,30 @@ const BUILD = {
       <rect x="156" y="152" width="76" height="76" rx="5" fill="#ffc72c"/><path d="${plane}" transform="translate(194 190) rotate(45) scale(.92)" fill="#0b1a36"/>`
       + lettering(s.name, font, 262, 190, 900, 76, ['fill="#fff"'], {anchor:'start'}) + lettering(time, font, 1440, 190, 260, 62, ['fill="#fff"'], {anchor:'end'});
     return {body, lit, board:[128,248,1344,512], wall:'terminal', bulbs:[]};
+  },
+
+  ballpark(p, s, night) {
+    const crest = 'M330 262V122Q330 92 360 90Q580 50 800 50Q1020 50 1240 90Q1270 92 1270 122V262';
+    const flags = [[392,86,0],[1208,86,0],[596,60,1],[1004,60,1],[800,50,0]].map(([x, y, c]) => `<path d="M${x} ${y}V${y - 44}" stroke="#cfd3cb" stroke-width="5"/><path d="M${x + 2} ${y - 44}L${x + 50} ${y - 30}L${x + 2} ${y - 16}Z" fill="${c ? '#f1e8cf' : '#b8322a'}"/>`).join('');
+    const count = [['Ball',3,4],['Strike',2,3],['Out',2,3]], font = '600 $px "Barlow Semi Condensed"';
+    let cx = 478, lamps = '';
+    for (const [word, on, all] of count) {
+      lamps += `<text x="${cx}" y="750" font-family="Barlow Semi Condensed" font-weight="600" font-size="33" fill="#f1e8cf">${word}</text>`;
+      cx += measure(font, word) * 33 + 22;
+      for (let i = 0; i < all; i++, cx += 34) lamps += i < on ? `<circle cx="${f1(cx)}" cy="739" r="16.5" fill="#ffc64a" opacity="${night ? .3 : 0}"/><circle cx="${f1(cx)}" cy="739" r="11.5" fill="#ffd977"/>` : `<circle cx="${f1(cx)}" cy="739" r="11.5" fill="#0c1f17" stroke="#3f6a53" stroke-width="2"/>`;
+      cx += 44;
+    }
+    const body = `<g fill="#0b1a10" opacity=".45"><ellipse cx="351" cy="1010" rx="52" ry="9"/><ellipse cx="800" cy="1010" rx="52" ry="9"/><ellipse cx="1249" cy="1010" rx="52" ry="9"/></g><path d="M330 760H372V1010H330ZM1228 760H1270V1010H1228ZM779 760H821V1010H779Z" fill="#2c3b35"/><path d="M330 760H338V1010H330ZM1228 760H1236V1010H1228ZM779 760H787V1010H779Z" fill="#5d7268"/>${flags}
+      <g filter="url(#${p}sh)"><path d="${crest}Z" fill="#1d4a36" stroke="#f1e8cf" stroke-width="7" stroke-linejoin="round"/></g>
+      <g filter="url(#${p}sh)"><rect x="112" y="240" width="1376" height="542" fill="#1d4a36"/></g>
+      <rect x="117.500" y="245.500" width="1365" height="531" fill="none" stroke="#f1e8cf" stroke-width="7"/>
+      <rect x="142" y="282" width="1316" height="430" fill="#0d2a1e"/>`;
+    const nm = lettering(s.name, '400 $px "Yellowtail"', 800, 148, 790, 124, [
+      ...(night ? [`fill="#fff0c4" opacity=".45" filter="url(#${p}g22)"`] : []),
+      `fill="#b8322a" stroke="#b8322a" stroke-width="9" stroke-linejoin="round" transform="translate(4 5)"`, `fill="#fbf4de"`]);
+    const tail = s.name.trim() ? `<path d="M560 222Q800 196 1064 206Q1010 214 1030 226Q800 212 560 222Z" fill="#b8322a"/>` : '';
+    return {body, lit:tail + nm + lamps, board:[150,290,1300,414], wall:'outfield',
+      bulbs:[along('M351 236V126Q351 112 366 110Q582 71 800 71Q1018 71 1234 110Q1249 112 1249 126V236', 33, 8), along('M136 264H1464', 34, 7.5)]};
   }
 };
 
@@ -800,6 +849,22 @@ function wall(p, s, kind, night) {
     const stars = night ? Array.from({length:150}, (_, i) => `<circle cx="${f1(rand(i, 1) * 4200 - 1300)}" cy="${f1(rand(i, 2) * 1300 - 750)}" r="${f1(.7 + rand(i, 3) * 1.5)}" opacity="${f1(.3 + rand(i, 4) * .6)}"/>`).join('') : '';
     const mesa = 'M-2400 2800V852H-700L-620 806H-260L-200 846H120L230 822L420 858H900L1010 800H1210L1290 838H1640L1760 790H2100L2180 850H4000V2800Z';
     return `<defs>${g}</defs><rect ${big} fill="url(#${p}sky)"/><g fill="#fff">${stars}</g><path d="${mesa}" fill="${night ? '#150f22' : '#a7866a'}"/>`;
+  }
+  if (kind === 'outfield') {
+    const g = grad(p + 'dusk', night ? [[0,'#0a1226'],[.7,'#1d2f52'],[1,'#4a5573']] : [[0,'#6fb1d8'],[1,'#dcecec']], 'gradientUnits="userSpaceOnUse" x1="0" y1="-300" x2="0" y2="800"')
+      + grad(p + 'turf', night ? [[0,'#24502f'],[1,'#142c1c']] : [[0,'#5b9a4c'],[1,'#3f7a39']])
+      + `<radialGradient id="${p}flood"><stop offset="0" stop-color="#fff6da" stop-opacity=".6"/><stop offset=".3" stop-color="#dfe8ff" stop-opacity=".18"/><stop offset="1" stop-color="#dfe8ff" stop-opacity="0"/></radialGradient>`;
+    const steel = night ? '#0e1728' : '#7e9096';
+    /* Light towers stand on each side, with more of them further out for wide screens. */
+    const tower = x => `<path d="M${x - 9} 830L${x - 5} 330H${x + 5}L${x + 9} 830Z" fill="${steel}"/><rect x="${x - 48}" y="196" width="96" height="142" fill="${steel}"/>`
+      + Array.from({length:12}, (_, i) => `<circle cx="${x - 30 + i % 3 * 30}" cy="${216 + Math.floor(i / 3) * 34}" r="11" fill="${night ? '#fffbe8' : '#e9efed'}"/>`).join('') + (night ? `<circle cx="${x}" cy="266" r="330" fill="url(#${p}flood)"/>` : '');
+    const leaf = night ? ['#16351f','#1d4427','#112a19'] : ['#39713a','#4a8746','#2d5e31'];
+    const ivy = Array.from({length:640}, (_, i) => `<circle cx="${f1(-2400 + i * 10)}" cy="${f1(812 + rand(i, 7) * 74)}" r="${f1(13 + rand(i, 8) * 12)}" fill="${leaf[i % 3]}"/>`).join('');
+    let mow = '';
+    for (let i = -14; i < 14; i += 2) mow += `M${800 + i * 110} 930H${800 + (i + 1) * 110}L${800 + (i + 1) * 420} 2800H${800 + i * 420}Z`;
+    return `<defs>${g}</defs><rect ${big} fill="url(#${p}dusk)"/>${[-1500,-720,52,1548,2320,3100].map(tower).join('')}
+      <rect x="-2400" y="812" width="6400" height="92" fill="${leaf[0]}"/>${ivy}
+      <rect x="-2400" y="896" width="6400" height="40" fill="${night ? '#4a3222' : '#b98254'}"/><rect x="-2400" y="930" width="6400" height="1900" fill="url(#${p}turf)"/><path d="${mow}" fill="#fff" opacity="${night ? .05 : .1}"/>`;
   }
   if (kind === 'terminal') {
     /* A glass wall over the runway. The floor starts at FLOOR. */
@@ -929,8 +994,64 @@ function flights(p, s, [x, y, w, h], night) {
   s.lines.forEach((l, i) => out += `<rect data-row="${l.clock ? 'clock' : i}" x="${x}" y="${f1(y + band + rowH * i)}" width="${w}" height="${f1(rowH)}" fill="transparent"/>`);
   return out;
 }
+/* Letters and numbers sit on plates that someone hangs by hand. A line is a name, then innings, then totals. */
+const PLATES = `"Bebas Neue","Hiragino Sans","Yu Gothic UI","Noto Sans JP",sans-serif`;
+function score(l) {
+  const c = l.clock ? [l.t] : l.t.split(/\s\/(?=\s|$)|\s*／\s*/).map(t => t.trim()), split = t => t ? t.toUpperCase().split(/\s+/) : [];
+  return c.length > 1 && {name:c[0].toUpperCase(), innings:split(c[1]), totals:split(c.slice(2).join(' '))};
+}
+function scoreboard(p, s, [x, y, w, h]) {
+  const n = s.lines.length, room = w - 48, font = `400 $px ${PLATES}`, width = t => measure(font, t), GLYPH = .94, k = s.tilt / 10;
+  const all = (s.all || [s.lines]).flat().map(score).filter(Boolean), mine = s.lines.map(score), here = mine.some(Boolean);
+  const most = key => Math.max(0, ...all.map(r => r[key].length)), ni = most('innings'), nt = most('totals'), heads = here && nt > 0;
+  const band = heads ? 50 : 0, rowH = here ? Math.min((h - band) / n, 170) : (h - band) / n, top = y + band + (h - band - rowH * n) / 2;
+  let out = `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#143a29"/>`, words = '', time = '';
+  for (let i = 1; i < 5; i++) out += `<path d="M${x} ${f1(y + h * i / 5)}H${x + w}" stroke="#0d2a1e" stroke-width="2.5"/>`;
+  /* Each item becomes a plate and its lettering, in two groups with the same order, so messages change piece by piece. */
+  const row = items => {
+    const at = q => `transform="translate(${f1(q.x)} ${f1(q.y)}) rotate(${((rand(q.x, q.y) - .5) * 5 * k * (q.pw ? 1 : 0)).toFixed(2)})"`;
+    return `<g><g>${items.map(q => q.pw ? `<g ${at(q)}><rect x="${f1(-q.pw / 2 + 2)}" y="${f1(-q.ph / 2 + 4)}" width="${f1(q.pw)}" height="${f1(q.ph)}" rx="3" fill="#061710" opacity=".7"/><rect x="${f1(-q.pw / 2)}" y="${f1(-q.ph / 2)}" width="${f1(q.pw)}" height="${f1(q.ph)}" rx="3" fill="${q.red ? '#b3271f' : '#0b1f17'}" stroke="${q.red ? '#d8564b' : '#3d6853'}" stroke-width="1.5"/></g>` : '<path/>').join('')}</g>`
+      + `<g>${items.map(q => `<g ${at(q)}><text transform="translate(0 ${f1(q.size * .35)}) scale(${(q.sx || 1).toFixed(3)} 1)" font-size="${f1(q.size)}" fill="${q.fill || '#f8f2df'}">${esc(q.t)}</text></g>`).join('')}</g></g>`;
+  };
+  let ph = rowH * .78, cell = 0, at = () => 0, left = x + 24;
+  if (here) {
+    /* Widths are measured in plate heights. Every message shares them. */
+    const name = Math.max(...all.map(r => width(r.name))) * GLYPH, wide = Math.max(.6, ...all.flatMap(r => [...r.innings, ...r.totals]).map(t => width(t) * GLYPH + .2)), step = wide + .09, split = nt ? .32 : 0;
+    ph = Math.min(ph, room / (name + .4 + step * (ni + nt) + split)); cell = wide * ph;
+    /* A game fills the board. A lone score sits beside its name. */
+    if (!nt) left = x + (w - (name + .4 + step * ni) * ph) / 2;
+    const start = nt ? x + w - 24 - (step * (ni + nt) + split - .09) * ph : left + (name + .4) * ph;
+    at = i => start + (step * i + (i >= ni ? split : 0)) * ph + cell / 2;
+    if (heads) words += row([...Array.from({length:ni}, (_, i) => String(i + 1)), ...['R','H','E'].slice(0, nt)].map((t, i) => ({t, x:at(i), y:y + band / 2 + 8, size:38, fill:'#cfdcc0'})));
+  }
+  s.lines.forEach((l, li) => {
+    const mid = top + rowH * (li + .5), m = mine[li];
+    if (m) {
+      for (let i = 0; i < ni + (nt ? Math.min(nt, 3) : 0); i++) out += `<rect x="${f1(at(i) - cell / 2)}" y="${f1(mid - ph / 2)}" width="${f1(cell)}" height="${f1(ph)}" rx="3" fill="#0d2a1e"/>`;
+      let cx = left; const size = ph * GLYPH, items = [];
+      for (const t of m.name) { const a = width(t) * size; if (t.trim()) items.push({t, x:cx + a / 2, y:mid, size}); cx += a; }
+      m.innings.forEach((t, i) => items.push({t, x:at(i), y:mid, size, pw:cell, ph, red:l.red}));
+      m.totals.forEach((t, i) => items.push({t, x:at(ni + i), y:mid, size, pw:cell, ph, red:l.red}));
+      words += row(items);
+      return;
+    }
+    const chars = [...l.t.toUpperCase()];
+    if (!l.t.trim()) return;
+    /* Digits in the time share one plate width, so the row holds still. */
+    let q = Math.min(rowH * .78, h * (chars.length < 3 ? .86 : .4));
+    const digit = Math.max(...[...'0123456789'].map(width)), adv = chars.map(c => c === ' ' ? .26 : Math.max(.34, (l.clock && /\d/.test(c) ? digit : width(c)) * GLYPH + .17) + .05), total = adv.reduce((a, b) => a + b, 0) - .05;
+    const f = Math.min(1, room / (total * q)), sx = Math.max(.76, f); q *= f / sx;
+    let cx = x + (w - total * q * sx) / 2; const items = [];
+    chars.forEach((c, i) => { const a = adv[i] * q * sx; if (c.trim()) items.push({t:c, x:cx + (a - .05 * q * sx) / 2, y:mid, size:q * GLYPH, sx, pw:a - .05 * q * sx, ph:q, red:l.red}); cx += a; });
+    if (l.clock) time += `<g data-clock text-anchor="middle" font-family='${PLATES}'>${row(items)}</g>`; else words += row(items);
+  });
+  out += `<g data-face text-anchor="middle" font-family='${PLATES}'>${words}</g>${time}<path d="M${x} ${y + h}V${y}H${x + w}" fill="none" stroke="#000" stroke-opacity=".4" stroke-width="5"/>`;
+  s.lines.forEach((l, i) => out += `<rect data-row="${l.clock ? 'clock' : i}" x="${x}" y="${f1(top + rowH * i)}" width="${w}" height="${f1(rowH)}" fill="transparent"/>`);
+  return out;
+}
 function board(p, s, [x, y, w, h], night) {
-  if (isAirport(s)) return flights(p, s, [x, y, w, h], night);
+  if (boardOf(s) === 'flights') return flights(p, s, [x, y, w, h], night);
+  if (boardOf(s) === 'score') return scoreboard(p, s, [x, y, w, h]);
   const n = s.lines.length, rowH = h / n;
   /* Words sit in data-face, which changes with the message. The time sits outside it. */
   let out = '', words = '', time = '';
@@ -1009,7 +1130,7 @@ function sign(p, s, thumb) {
   const c = COLORS[s.color];
   const dots = thumb ? bulbs.map(b => `<circle cx="${f1(b.x)}" cy="${f1(b.y)}" r="${b.r + 2}" fill="${s.pattern === 'off' ? '#b9ad97' : night ? c[b.i % c.length] : '#fff3d2'}"/>`).join('') : '';
   const view = thumb ? '60 0 1480 880' : '0 0 1600 900';
-  const label = [s.name, ...s.lines.map(l => l.say || (isAirport(s) ? cells(l).filter(Boolean).join(', ') : l.t))].filter(Boolean).join('. ');
+  const label = [s.name, ...s.lines.map(l => l.say || (OWN[s.frame] ? cells(l).filter(Boolean).join(', ') : l.t))].filter(Boolean).join('. ');
   const back = wall(p, s, f.wall, night);
   return {bulbs, board:f.board, back:`<svg viewBox="${view}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${back}</svg>`, svg:`<svg viewBox="${view}" preserveAspectRatio="xMidYMid ${thumb ? 'slice' : 'meet'}" ${thumb ? 'aria-hidden="true"' : `role="img" aria-label="${esc(label)}"`}>${defs(p, night)}${thumb ? back : ''}
     <g ${night ? 'style="filter:brightness(.74)"' : ''}>${f.body}${show && f.rail || ''}</g>${board(p, s, f.board, night)}${f.lit}${dots}</svg>`};
@@ -1321,7 +1442,7 @@ function dress(from, u) {
     });
     return;
   }
-  if (S.board === 'led') {
+  if (boardOf(S) === 'led') {
     const slot = face.parentNode, cols = +slot.dataset.cols, step = from === null ? '' : 'led' + Math.round(u * cols);
     if (step === dressed) return;
     dressed = step;
@@ -1531,6 +1652,7 @@ function controls() {
   });
   $('xmas').onclick = () => offer('Christmas Sample', XMAS);
   $('airport').onclick = () => offer('Airport Sample', {...AIRPORT, mode:S.mode});
+  $('ballpark').onclick = () => offer('Ballpark Sample', {...BALLPARK, mode:S.mode});
   /* Leaving a shared sign adds a history entry, so Back shows it again. */
   const leaveCard = () => {
     if (!document.documentElement.classList.contains('card')) return;
@@ -1638,9 +1760,9 @@ function syncLines() {
   $('msgs').style.gridTemplateColumns = `repeat(${S.more.length + 1},1fr)`;
   $('msgs').innerHTML = many ? pages(S).map((_, i) => `<label><input type="radio" name="msg" value="${i}"${i === edit ? ' checked' : ''}>Message ${i + 1}</label>`).join('') : '';
   $('addmsg').hidden = S.more.length >= MAX_MSGS - 1;
-  const air = isAirport(S);
-  $('lines').classList.toggle('flights', air); $('splithint').hidden = !air;
-  $('lines').innerHTML = now.map((l, i) => `<li><button class="ins" data-i="${i}" data-act="insert" aria-label="Insert Line Above Line ${i + 1}" title="Insert Line Here"${now.length >= MAX_LINES ? ' disabled' : ''}>${plus}</button><input class="txt${l.red ? ' red' : ''}" data-i="${i}" maxlength="${air ? MAX_TEXT : Math.max(40, l.t.length)}" autocomplete="off" spellcheck="false" aria-label="Line ${i + 1}" placeholder="Empty Line" value="${esc(l.t)}">
+  const own = OWN[S.frame];
+  $('lines').classList.toggle('flights', !!own); $('splithint').hidden = !own; $('splithint').textContent = own?.hint || '';
+  $('lines').innerHTML = now.map((l, i) => `<li><button class="ins" data-i="${i}" data-act="insert" aria-label="Insert Line Above Line ${i + 1}" title="Insert Line Here"${now.length >= MAX_LINES ? ' disabled' : ''}>${plus}</button><input class="txt${l.red ? ' red' : ''}" data-i="${i}" maxlength="${own ? MAX_TEXT : Math.max(40, l.t.length)}" autocomplete="off" spellcheck="false" aria-label="Line ${i + 1}" placeholder="Empty Line" value="${esc(l.t)}">
     <button class="ico redkey" data-i="${i}" aria-pressed="${l.red}" aria-label="Red Letters On Line ${i + 1}" title="Red Letters">A</button>
     <button class="ico" data-i="${i}" data-act="drop" aria-label="Remove Line ${i + 1}" title="Remove Line"${now.length < 2 ? ' disabled' : ''}>${cross}</button></li>`).join('');
   $('add').disabled = now.length >= MAX_LINES;
@@ -1655,12 +1777,12 @@ function syncControls() {
   if ($('countdone').value !== S.count.done) $('countdone').value = S.count.done;
   $('loop').checked = S.loop;
   $('bulbs').checked = S.bulbs[S.frame];
-  const air = isAirport(S);
+  const air = isAirport(S), own = !!OWN[S.frame];
   $('speed').disabled = air || S.pattern === 'off' || S.pattern === 'steady';
   $('bright').disabled = air || S.pattern === 'off';
-  $('tilt').disabled = air || S.board === 'led';
-  $('boardwhy').hidden = $('lightwhy').hidden = !air; $('bulbs').disabled = air;
-  for (const k of ['board', 'pattern', 'color']) $(k).querySelectorAll('input').forEach(el => el.disabled = air);
+  $('tilt').disabled = air || boardOf(S) === 'led';
+  $('boardwhy').hidden = !own; $('boardwhy').textContent = own ? `${FRAMES[S.frame]} uses its own board. Your choice returns with the other frames.` : ''; $('lightwhy').hidden = !air; $('bulbs').disabled = air;
+  for (const k of ['board', 'pattern', 'color']) $(k).querySelectorAll('input').forEach(el => el.disabled = k === 'board' ? own : air);
   /* Keep the chosen frame in view when the row scrolls. */
   const row = $('frames'), pick = row.querySelector(':checked').parentNode;
   if (pick.offsetLeft < row.scrollLeft || pick.offsetLeft + pick.offsetWidth > row.scrollLeft + row.clientWidth) row.scrollLeft = pick.offsetLeft - 20;

@@ -10,7 +10,7 @@ Design a theater marquee sign in your browser. Light it up full screen on a phon
 
 ## Features
 
-- **Six frames:** Movie Palace, Art Deco, Streamline, Drive-In, Art House, and Airport. Your theater name is set into each one in a matching typeface.
+- **Seven frames:** Movie Palace, Art Deco, Streamline, Drive-In, Art House, Airport, and Ballpark. Your theater name is set into each one in a matching typeface.
 - **Three reader boards:** Changeable letters, Black Felt, and LED Dot. Up to six lines, each in the standard color or red.
 - **Six light patterns:** Off, Steady, Chase, Alternate, Twinkle, and Wave, with speed, brightness, and bulb color. Bulbs can be hidden on any frame.
 - **Night and Day modes** that change the sign and its surroundings as well as the controls.
@@ -63,6 +63,14 @@ The picture shows the sign as it is now, with every bulb lit. A countdown stays 
 The **Airport** frame is a departures board with its own columns and a clock. Type `/` with a space on each side to fill them: `19:00 / Paris / A12 / On Time`. The order is Time, To, Gate, Status. A line without `/` runs across the board. Click **A** beside a line to make its status stand out.
 
 Reader board styles, letter tilt, and lights are not used here. Your choices return when you pick another frame. For a ready-made board, click **Load Airport Sample** or load [airport.json](samples/airport.json).
+
+## Ballpark
+
+![Ballpark scoreboard](screenshots/ballpark.png)
+
+The **Ballpark** frame is a hand-operated scoreboard. Type `/` with a space on each side, then a number: `Emma Turns / 30`. For a full game, type the team, the innings, then runs, hits, and errors: `Home / 1 0 4 / 5 8 0`. A line without `/` is hung letter by letter. Click **A** beside a line for red plates.
+
+Reader board styles are not used here. Lights and letter tilt are. For a ready-made board, click **Load Ballpark Sample** or load [ballpark.json](samples/ballpark.json).
 
 ## Christmas Sample
 
