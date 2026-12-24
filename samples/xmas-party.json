@@ -17,6 +17,7 @@
     "color": "multi",
     "mode": "night",
     "backdrop": "street",
+    "weather": "snow",
     "bulbs": { "palace": true, "deco": true, "stream": true, "drivein": true, "arthouse": true }
   }
 }

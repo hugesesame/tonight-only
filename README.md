@@ -46,6 +46,10 @@ With **Fireworks At Zero** on, fireworks go up behind the sign for about 25 seco
 
 It works in links too. Everyone reaches zero at the same moment, even in another time zone, as long as their device's clock is right.
 
+## Snow
+
+Set **Weather** to **Snow** and it falls around the sign, in links and saved images too. The Christmas sample already has it on. On devices set to reduce motion, the flakes stay still.
+
 ## Save an Image
 
 Click **Save Image** to make a PNG picture of the sign. Pick **Wide**, **Square**, or **Tall**, then save or copy it. On a phone you can share it straight to an app.
